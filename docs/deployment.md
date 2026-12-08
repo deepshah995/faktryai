@@ -1,18 +1,18 @@
 # Production Deployment Guide (Google Cloud Platform)
 
-This guide covers deploying the AI Operations Exception Agent to Google Cloud Platform using Terraform and Cloud Run.
+This guide covers deploying the Faktry AI Food Manufacturing Operations Swarm to Google Cloud Platform using Terraform and Cloud Run.
 
 ---
 
 ## 1. GCP Architecture Topology
 
 - **Compute**: Google Cloud Run (Serverless autoscaling with concurrency)
-  - `ops-agent-backend`: REST API handling multi-tenant business logic
-  - `ops-agent-agentic`: LangGraph stateful investigation runner
+  - `ops-agent-backend`: FastAPI REST API handling multi-tenant food-operations logic, ERP/Sheets connectors, and approvals
+  - `ops-agent-agentic`: Google Antigravity SDK stateful investigation and swarm DAG runner
   - `ops-agent-frontend`: Next.js production SSR dashboard
 - **Database**: Cloud SQL for PostgreSQL 15 (Regional HA with private IP and SSL enforcement)
-- **Object Storage**: Google Cloud Storage (Nearline retention lifecycle for uploaded PDFs and manifests)
-- **AI Inference**: Vertex AI (Gemini 1.5 Pro)
+- **Object Storage**: Google Cloud Storage (Nearline retention lifecycle for uploaded PDFs, receiving slips, and QA certificates)
+- **AI Inference**: Google Antigravity SDK / Gemini API (`gemini-4-hydrogen`)
 - **Secret Management**: Google Secret Manager
 - **CI/CD**: GitHub Actions via Workload Identity Federation
 

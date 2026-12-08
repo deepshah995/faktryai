@@ -15,7 +15,7 @@ load_dotenv(dotenv_path=ROOT_DIR / ".env")
 logger = logging.getLogger(__name__)
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Faktry AI Manufacturing Swarm"
+    PROJECT_NAME: str = "Faktry AI Food Production Swarm"
     VERSION: str = "2.0.0"
     API_V1_STR: str = "/api/v1"
     

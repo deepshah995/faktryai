@@ -31,7 +31,7 @@ export function RecordsListView({ records }: RecordsListViewProps) {
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search records by reference ID or customer..."
+            placeholder="Search records by reference ID or supplier/account..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-4 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
@@ -45,7 +45,7 @@ export function RecordsListView({ records }: RecordsListViewProps) {
         >
           <option value="all">All Record Types</option>
           <option value="invoice">Invoices</option>
-          <option value="service_ticket">Work Orders &amp; POs</option>
+          <option value="service_ticket">Production Runs &amp; POs</option>
           <option value="load_record">Receiving Scale Slips</option>
           <option value="dispatch_record">Production Schedules</option>
         </select>
@@ -59,11 +59,11 @@ export function RecordsListView({ records }: RecordsListViewProps) {
               <tr>
                 <th className="py-3 pl-4 pr-3">Record Type</th>
                 <th className="px-3 py-3">Reference ID</th>
-                <th className="px-3 py-3">Customer Account</th>
+                <th className="px-3 py-3">Supplier / Account</th>
                 <th className="px-3 py-3">Amount</th>
                 <th className="px-3 py-3">Quantity & Rate</th>
                 <th className="px-3 py-3">Status</th>
-                <th className="py-3 pl-3 pr-4">Service Date</th>
+                <th className="py-3 pl-3 pr-4">Transaction Date</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

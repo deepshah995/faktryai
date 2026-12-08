@@ -1,6 +1,6 @@
-"""BOMGuard Agent: Material, Receiving & Bill-of-Materials Variance Auditor.
+"""RecipeGuard Agent: Ingredient, Receiving & Recipe Variance Auditor.
 
-Reconciles shop-floor work order material issues / PO expectations against certified receiving dock
+Reconciles production-floor batch run ingredient issues / PO expectations against certified receiving dock
 weigh-ins and inventory counts, flagging short-shipments and material over-consumption.
 """
 
@@ -10,8 +10,8 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 
-class BOMGuardAgent:
-    name = "BOMGuard"
+class RecipeGuardAgent:
+    name = "RecipeGuard"
     code_name = "BG-01"
 
     @classmethod
@@ -21,7 +21,7 @@ class BOMGuardAgent:
         scale_record: dict[str, Any] | None = None,
         exception_data: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Execute BOMGuard automated raw material & receiving weight reconciliation."""
+        """Execute RecipeGuard automated ingredient & receiving weight reconciliation."""
         tkt_ref = ticket_record.get("external_reference") or "WO-4410"
         account = ticket_record.get("customer_reference") or "Supplier / Production Lot"
         tkt_qty = float(ticket_record.get("quantity") or 0.0)
@@ -35,10 +35,10 @@ class BOMGuardAgent:
         financial_variance = round(diff * rate, 2)
 
         steps = [
-            f"1. Verified production work order / PO ticket {tkt_ref} for {account} (logged: {tkt_qty:,.2f} {unit}).",
+            f"1. Verified production run / PO slip {tkt_ref} for {account} (logged: {tkt_qty:,.2f} {unit}).",
             f"2. Matched certified receiving dock scale slip {scale_ref} (verified net: {scale_qty:,.2f} {unit}).",
-            f"3. Computed exact material variance: {diff:+,.2f} {unit} @ ${rate:,.2f}/{unit}.",
-            "4. Checked BOM tolerance band (±0.5%): variance exceeds manufacturing allowance.",
+            f"3. Computed exact ingredient variance: {diff:+,.2f} {unit} @ ${rate:,.2f}/{unit}.",
+            "4. Checked recipe tolerance band (±0.5%): variance exceeds food production allowance.",
         ]
 
         if diff > 0:
@@ -46,29 +46,29 @@ class BOMGuardAgent:
             action_title = f"Recover ${abs(financial_variance):,.2f} Material Shortage / Credit on {tkt_ref}"
             explanation = (
                 f"{account} billed or logged {tkt_qty:,.2f} {unit} on {tkt_ref}, while certified receiving scale "
-                f"slip {scale_ref} recorded {scale_qty:,.2f} {unit}. BOMGuard recommends recovering "
+                f"slip {scale_ref} recorded {scale_qty:,.2f} {unit}. RecipeGuard recommends recovering "
                 f"${abs(financial_variance):,.2f} via credit memo / vendor shortage claim before inventory posting."
             )
             root_cause = (
-                f"Material receiving / BOM variance: {tkt_ref} recorded {tkt_qty:,.2f} {unit} prior to verified "
+                f"Material receiving / recipe variance: {tkt_ref} recorded {tkt_qty:,.2f} {unit} prior to verified "
                 f"receiving dock weigh-in {scale_ref} ({scale_qty:,.2f} {unit})."
             )
         elif diff < 0:
             action_type = "rebill_invoice"
-            action_title = f"Adjust BOM Consumption Cost for ${abs(financial_variance):,.2f} Overage on {tkt_ref}"
+            action_title = f"Adjust Recipe Consumption Cost for ${abs(financial_variance):,.2f} Overage on {tkt_ref}"
             explanation = (
-                f"Production ticket {tkt_ref} estimated {tkt_qty:,.2f} {unit}, while actual scale receipt {scale_ref} "
-                f"consumed {scale_qty:,.2f} {unit}. BOMGuard flagged ${abs(financial_variance):,.2f} in unallocated "
-                "material cost so standard BOM costing stays accurate."
+                f"Batch slip / PO {tkt_ref} estimated {tkt_qty:,.2f} {unit}, while certified receiving slip {scale_ref} "
+                f"logged {scale_qty:,.2f} {unit}. RecipeGuard flagged ${abs(financial_variance):,.2f} in unallocated "
+                "ingredient cost so standard recipe costing stays accurate."
             )
             root_cause = (
-                f"Unrecorded material over-consumption or over-delivery on {tkt_ref} vs verified receipt {scale_ref}."
+                f"Unrecorded ingredient over-consumption or over-delivery on {tkt_ref} vs verified receipt {scale_ref}."
             )
         else:
             action_type = "dismiss_no_fault"
-            action_title = f"Affirm BOM & Receiving Match for {tkt_ref}"
-            explanation = f"Logged material ({tkt_qty:,.2f} {unit}) matches receiving slip ({scale_qty:,.2f} {unit})."
-            root_cause = "No material variance detected. Inventory and BOM records align within tolerance."
+            action_title = f"Affirm Recipe & Receiving Match for {tkt_ref}"
+            explanation = f"Logged ingredient ({tkt_qty:,.2f} {unit}) matches receiving slip ({scale_qty:,.2f} {unit})."
+            root_cause = "No ingredient variance detected. Inventory and recipe records align within tolerance."
 
         return {
             "agent_id": "bom_guard",
@@ -82,7 +82,7 @@ class BOMGuardAgent:
             "root_cause_analysis": root_cause,
             "evidence_citations": [
                 {
-                    "reference": f"Work Order / Material Slip #{tkt_ref}",
+                    "reference": f"Production Run / Material Slip #{tkt_ref}",
                     "record_type": "service_ticket",
                     "details": f"Logged {tkt_qty:,.2f} {unit} @ ${rate:,.2f}/{unit}",
                 },

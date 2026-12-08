@@ -66,7 +66,7 @@ class BatchImportResult(BaseModel):
     error_details: list[str] = []
 
 class DatabaseConnectionTestRequest(BaseModel):
-    system_type: str = Field(..., description="postgres, mysql, mssql, softpak, wasteworks, quickbooks")
+    system_type: str = Field(..., description="postgres, mysql, mssql, odoo, netsuite, quickbooks")
     host: str = Field("localhost")
     port: int = Field(5432)
     database_name: str = Field("operations_db")

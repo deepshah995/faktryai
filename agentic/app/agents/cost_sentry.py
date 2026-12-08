@@ -22,13 +22,13 @@ class CostSentryAgent:
         exception_type: str = "rate_mismatch",
         exception_data: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Execute CostSentry 3-way PO, work order, and invoice cost audit."""
+        """Execute CostSentry 3-way PO, production run, and invoice cost audit."""
         inv = invoice_records[0] if invoice_records else {}
         tkt = ticket_records[0] if ticket_records else {}
 
         inv_ref = inv.get("external_reference") or "INV-9021"
         tkt_ref = tkt.get("external_reference") or "PO-4401"
-        account = inv.get("customer_reference") or tkt.get("customer_reference") or "Manufacturing Account"
+        account = inv.get("customer_reference") or tkt.get("customer_reference") or "Food Production Account"
 
         inv_amt = float(inv.get("amount") or 0.0)
         tkt_amt = float(
@@ -41,7 +41,7 @@ class CostSentryAgent:
             f"1. Pulled invoice {inv_ref} (${inv_amt:,.2f}) for {account}.",
             f"2. Matched purchase order / production order {tkt_ref} (expected: ${tkt_amt:,.2f}).",
             "3. Audited contract unit price schedule against billed invoice line items.",
-            "4. Scanned AP & AR billing batches for duplicate PO/work-order references.",
+            "4. Scanned AP & AR billing batches for duplicate PO / production-run references.",
         ]
 
         if exception_type == "duplicate_billing" or len(invoice_records) > 1:
@@ -69,7 +69,7 @@ class CostSentryAgent:
             action_type = "rebill_invoice"
             action_title = f"Invoice Completed Production Batch {tkt_ref} (+${unbilled_amt:,.2f} Revenue)"
             root_cause = (
-                f"Unbilled finished goods shipment: Production work order {tkt_ref} for {account} "
+                f"Unbilled finished goods shipment: Production run {tkt_ref} for {account} "
                 f"was completed and shipped, but never posted to an invoice batch."
             )
             explanation = (
@@ -78,7 +78,7 @@ class CostSentryAgent:
             )
             citations = [
                 {
-                    "reference": f"Completed Work Order #{tkt_ref}",
+                    "reference": f"Completed Production Run #{tkt_ref}",
                     "record_type": "service_ticket",
                     "details": f"Shipped batch for {account}, value ${unbilled_amt:,.2f}",
                 }
@@ -91,12 +91,12 @@ class CostSentryAgent:
                 action_type = "credit_memo"
                 action_title = f"Request ${rate_diff:,.2f} Credit Memo / Overcharge Recovery on {inv_ref}"
                 explanation = (
-                    f"Invoice {inv_ref} charged ${inv_amt:,.2f}, exceeding agreed PO/work-order rate on "
+                    f"Invoice {inv_ref} charged ${inv_amt:,.2f}, exceeding agreed PO / production-run rate on "
                     f"{tkt_ref} (${tkt_amt:,.2f}) by ${rate_diff:,.2f}. Approving this recovery saves ${rate_diff:,.2f}."
                 )
                 root_cause = (
-                    f"Unit price / rate drift: {inv_ref} (${inv_amt:,.2f}) exceeds contracted PO/work-order "
-                    f"{tkt_ref} (${tkt_amt:,.2f}) without approved engineering change order."
+                    f"Unit price / rate drift: {inv_ref} (${inv_amt:,.2f}) exceeds contracted PO / production run "
+                    f"{tkt_ref} (${tkt_amt:,.2f}) without approved supplier price amendment."
                 )
             else:
                 action_type = "rebill_invoice"
@@ -106,12 +106,12 @@ class CostSentryAgent:
                     f"CostSentry recommends reconciling the ${abs(rate_diff):,.2f} gap."
                 )
                 root_cause = (
-                    f"Rate discrepancy: Invoice {inv_ref} used an outdated tier or omitted tooling setup charges from {tkt_ref}."
+                    f"Rate discrepancy: Invoice {inv_ref} used an outdated tier or omitted allergen changeover / line setup charges from {tkt_ref}."
                 )
 
             citations = [
                 {"reference": f"Invoice #{inv_ref}", "record_type": "invoice", "details": f"Billed amount: ${inv_amt:,.2f}"},
-                {"reference": f"PO / Work Order #{tkt_ref}", "record_type": "service_ticket", "details": f"Expected amount: ${tkt_amt:,.2f}"},
+                {"reference": f"PO / Production Run #{tkt_ref}", "record_type": "service_ticket", "details": f"Expected amount: ${tkt_amt:,.2f}"},
             ]
             variance = {"billed_amount": inv_amt, "expected_amount": tkt_amt, "variance": rate_diff}
             savings = abs(rate_diff)

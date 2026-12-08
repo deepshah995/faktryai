@@ -19,8 +19,8 @@ import {
 const DASHBOARD_BOTS = [
   {
     id: "bom_guard",
-    name: "BOMGuard",
-    specialty: "Dock Scales & BOM",
+    name: "RecipeGuard",
+    specialty: "Dock Scales & Recipes",
     cardTheme: "border-emerald-200/80 bg-gradient-to-br from-emerald-50/60 to-white hover:border-emerald-300",
     pillTheme: "text-emerald-700",
   },
@@ -34,14 +34,14 @@ const DASHBOARD_BOTS = [
   {
     id: "line_pulse",
     name: "LinePulse",
-    specialty: "CNC Cell Schedules",
+    specialty: "Oven Line Schedules",
     cardTheme: "border-blue-200/80 bg-gradient-to-br from-blue-50/60 to-white hover:border-blue-300",
     pillTheme: "text-blue-700",
   },
   {
     id: "quality_shield",
-    name: "QualityShield",
-    specialty: "QC & Supplier NCRs",
+    name: "SafeBatch",
+    specialty: "QA & Supplier NCRs",
     cardTheme: "border-rose-200/80 bg-gradient-to-br from-rose-50/60 to-white hover:border-rose-300",
     pillTheme: "text-rose-700",
   },
@@ -73,27 +73,27 @@ const EXCEPTION_LABELS: Record<
     badge: "bg-amber-50 text-amber-800 border-amber-200",
   },
   quantity_mismatch: {
-    label: "Receiving Weight / BOM Variance",
-    agent: "BOMGuard",
-    desc: "Dock scale net weight or scrap pull differs from PO / BOM",
+    label: "Receiving Weight / Recipe Variance",
+    agent: "RecipeGuard",
+    desc: "Dock scale net weight or batch recipe yield differs from PO / formula",
     badge: "bg-emerald-50 text-emerald-800 border-emerald-200",
   },
   unbilled_job: {
     label: "Unbilled Completed Production",
     agent: "CostSentry",
-    desc: "Finished work order lacks corresponding AR/AP settlement",
+    desc: "Finished production run lacks corresponding AR/AP settlement",
     badge: "bg-amber-50 text-amber-800 border-amber-200",
   },
   duplicate_billing: {
     label: "Duplicate Supplier Invoice",
     agent: "CostSentry",
-    desc: "Two invoices detected for the same PO or work order lot",
+    desc: "Two invoices detected for the same PO or production run lot",
     badge: "bg-rose-50 text-rose-800 border-rose-200",
   },
   dispatch_discrepancy: {
-    label: "Shop-Floor Schedule Drift",
+    label: "Production-Floor Schedule Drift",
     agent: "LinePulse",
-    desc: "CNC or assembly cell ran a job marked cancelled in ERP",
+    desc: "Production or packaging line ran a batch marked cancelled in ERP",
     badge: "bg-blue-50 text-blue-800 border-blue-200",
   },
 };
@@ -117,14 +117,14 @@ export function DashboardView({
       {/* Faktry AI Clean Aura Welcome Strip */}
       <div className="hero-aura rounded-[22px] border border-slate-200/80 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-2xs">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-[11px] font-semibold text-emerald-800">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Faktry AI · Plant Command Board
+          <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-0.5 text-[11px] font-semibold text-orange-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C2641C]" />
+            Faktry AI · Food Plant Command Board
           </div>
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-950">
-            Catch hidden profit leaks.{" "}
-            <span className="bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
-              Run every agent in one place.
+            Catch silent ingredient &amp; margin leaks.{" "}
+            <span className="bg-gradient-to-r from-[#C2641C] via-[#D9772B] to-[#5D7E2D] bg-clip-text text-transparent">
+              Run every food plant agent in one place.
             </span>
           </h1>
         </div>
@@ -224,7 +224,7 @@ export function DashboardView({
         <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-sm font-bold text-slate-950">
-              Meet Your Manufacturing Bot Swarm
+              Meet Your Food Manufacturing Bot Swarm
             </h3>
             <p className="text-xs text-slate-500">
               Click any friendly bot companion to chat with it in Swarm Studio.
@@ -335,7 +335,7 @@ export function DashboardView({
                 Detected Cost Leaks &amp; Discrepancies
               </h3>
               <p className="text-xs text-slate-500">
-                Breakdown by manufacturing anomaly pattern
+                Breakdown by food plant anomaly pattern
               </p>
             </div>
             <button

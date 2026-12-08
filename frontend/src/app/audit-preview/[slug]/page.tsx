@@ -134,8 +134,8 @@ export default function ProspectAuditPreviewPage() {
           <Factory className="h-8 w-8 text-slate-700 mx-auto" />
           <h1 className="text-lg font-bold text-slate-900">Audit Preview Unavailable</h1>
           <p className="text-xs text-slate-600 leading-relaxed">
-            {error || "This custom manufacturing preview link was not found."} You can still explore
-            the full live Faktry AI Manufacturing Operations Swarm workspace below.
+            {error || "This custom food manufacturing preview link was not found."} You can still explore
+            the full live Faktry AI Operations Agents for Food Manufacturers workspace below.
           </p>
           <Link
             href="/"
@@ -161,14 +161,14 @@ export default function ProspectAuditPreviewPage() {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-slate-900 truncate">
-                Faktry AI Manufacturing
+                Faktry AI · Food Operations
               </span>
               <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                Zero ERP Replacement Sidecar
+                AI Operations Agents for Food Manufacturers
               </span>
             </div>
             <p className="text-[11px] text-slate-500 truncate">
-              14-Day Read-Only Audit Preview · Prepared for {preview.company_name}
+              14-Day Read-Only Plant Audit Preview · Prepared for {preview.company_name}
             </p>
           </div>
         </div>
@@ -255,7 +255,7 @@ export default function ProspectAuditPreviewPage() {
               <div className="flex flex-wrap gap-1.5">
                 {(preview.compliance_tags.length > 0
                   ? preview.compliance_tags
-                  : ["Shop-Floor Traceability", "Vendor PO Audit"]
+                  : ["Lot & Recipe Traceability", "Supplier PO & Scale Audit"]
                 ).map((tag) => (
                   <span
                     key={tag}
@@ -286,14 +286,14 @@ export default function ProspectAuditPreviewPage() {
 
           <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-              <span>Estimated Engineering &amp; QA Hours Saved</span>
+              <span>Estimated Ops &amp; QA Hours Saved</span>
               <Clock className="h-4 w-4 text-blue-600" />
             </div>
             <p className="text-2xl font-bold text-slate-900 mt-2">
               {preview.est_monthly_hours_saved} hrs/mo
             </p>
             <p className="text-xs text-blue-700 mt-1 font-medium">
-              Across PO audits, scheduling sync &amp; cert packets
+              Across PO audits, line scheduling &amp; QA COA packets
             </p>
           </div>
 
@@ -321,10 +321,10 @@ export default function ProspectAuditPreviewPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-slate-900">
-                Recommended Faktry AI Agents for {preview.company_name}
+                Recommended Faktry AI Food Ops Agents for {preview.company_name}
               </h2>
               <p className="text-xs text-slate-500">
-                Mapped directly from {preview.company_name}&apos;s plant footprint and system signals
+                Mapped directly from {preview.company_name}&apos;s food plant footprint and system signals
               </p>
             </div>
             {simDone && (
@@ -384,7 +384,7 @@ export default function ProspectAuditPreviewPage() {
                 Illustrative Catches Modeled Around Your Stack
               </h2>
               <p className="text-xs text-slate-500">
-                Examples of side-by-side discrepancies surfaced before monthly AP/AR or shipment release
+                Examples of side-by-side discrepancies surfaced before monthly AP/AR or lot release
               </p>
             </div>
           </div>

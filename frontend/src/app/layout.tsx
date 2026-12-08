@@ -21,9 +21,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Faktry AI — Manufacturing Operations Agent Swarm",
+  title: "Faktry AI — AI Operations Agents for Food Manufacturers",
   description:
-    "Faktry AI powered manufacturing operations swarm for cost savings, reclaimed hours, drag-and-drop workflow design, and Google Docs/Sheets sync.",
+    "AI Operations Agents for Food Manufacturers — cost savings, reclaimed production & QA hours, drag-and-drop workflow design, and Google Docs/Sheets sync.",
 };
 
 export default function RootLayout({
@@ -36,7 +36,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="font-sans bg-white text-slate-950 antialiased selection:bg-emerald-100 selection:text-slate-950">
+      <body className="font-sans bg-stonebg text-ink antialiased selection:bg-amber-200/70 selection:text-ink">
         {children}
       </body>
     </html>

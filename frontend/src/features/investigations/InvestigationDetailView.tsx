@@ -182,11 +182,11 @@ export function InvestigationDetailView({
                   </div>
                 ))}
 
-                {/* Work Orders / POs */}
+                {/* Production Runs / POs */}
                 {tickets.map((tkt) => (
                   <div key={tkt.id} className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 text-xs dark:border-slate-800 dark:bg-slate-800/40">
                     <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400 font-semibold">
-                      <span>Work Order / Material PO</span>
+                      <span>Production Run / Material PO</span>
                       <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] dark:bg-emerald-950">
                         #{tkt.external_reference}
                       </span>
@@ -211,7 +211,7 @@ export function InvestigationDetailView({
                     </div>
                     <div className="mt-2 space-y-1 text-slate-600 dark:text-slate-300">
                       <div>Receiving Bay: <span className="font-medium text-slate-900 dark:text-white">{ld.normalized_data?.facility || "Receiving Floor Scale"}</span></div>
-                      <div>Certified Net Weight: <span className="font-mono font-bold text-slate-900 dark:text-white">{ld.quantity ?? "-"} tons</span></div>
+                      <div>Certified Net Weight: <span className="font-mono font-bold text-slate-900 dark:text-white">{ld.quantity ?? "-"} {ld.unit || "lbs"}</span></div>
                       <div>Lot Value: <span className="font-medium">${ld.amount?.toFixed(2) ?? "-"}</span></div>
                     </div>
                   </div>
@@ -227,7 +227,7 @@ export function InvestigationDetailView({
                       </span>
                     </div>
                     <div className="mt-2 space-y-1 text-slate-600 dark:text-slate-300">
-                      <div>Machine Cell: <span className="font-medium text-slate-900 dark:text-white">{dsp.normalized_data?.machine_cell || dsp.normalized_data?.truck_id || "-"}</span></div>
+                      <div>Production Line: <span className="font-medium text-slate-900 dark:text-white">{dsp.normalized_data?.machine_cell || dsp.normalized_data?.truck_id || "-"}</span></div>
                       <div>Shift Lead: <span className="font-medium">{dsp.normalized_data?.operator || dsp.normalized_data?.driver || "-"}</span></div>
                       <div>Run Date: <span className="font-medium">{dsp.service_date ? dsp.service_date.slice(0, 10) : "-"}</span></div>
                     </div>

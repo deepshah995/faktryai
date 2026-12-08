@@ -123,10 +123,10 @@ export function AgentsHubView({
             Faktry AI Agent Board
           </span>
           <h2 className="font-display text-lg font-bold text-slate-950">
-            Manufacturing Swarm Studio
+            Food Production Swarm Studio
           </h2>
           <p className="text-xs text-slate-600 mt-0.5">
-            Operate your 5 specialized manufacturing agents, chat with live plant records, or
+            Operate your 5 specialized food manufacturing agents, chat with live plant records, or
             design custom drag-and-drop orchestrations.
           </p>
         </div>
@@ -241,7 +241,7 @@ export function AgentsHubView({
       {/* Tab Bodies */}
       {loading && activeSubTab !== "builder" ? (
         <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-xs text-slate-400">
-          Loading Manufacturing Swarm...
+          Loading Food Production Swarm...
         </div>
       ) : (
         <>

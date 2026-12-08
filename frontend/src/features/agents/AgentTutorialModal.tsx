@@ -139,7 +139,7 @@ export function AgentTutorialModal({
           {agent.sample_scenarios && agent.sample_scenarios.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Try a Real Manufacturing Scenario
+                Try a Real Food Plant Scenario
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {agent.sample_scenarios.map((sc) => (

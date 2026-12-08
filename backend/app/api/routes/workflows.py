@@ -32,7 +32,7 @@ DEFAULT_MANUFACTURING_TEMPLATES: list[dict[str, Any]] = [
     {
         "name": "3-Way PO, Receiving & Invoice Cost Saver",
         "description": (
-            "Reads receiving slips & POs from Google Sheets, runs BOMGuard + CostSentry to catch supplier "
+            "Reads receiving slips & POs from Google Sheets, runs RecipeGuard + CostSentry to catch supplier "
             "overcharges and short-ships, enforces a $500 manager gate, and outputs a summary to Google Docs."
         ),
         "category": "cost_savings",
@@ -54,7 +54,7 @@ DEFAULT_MANUFACTURING_TEMPLATES: list[dict[str, Any]] = [
                 "kind": "agent",
                 "ref_id": "bom_guard",
                 "agent_id": "bom_guard",
-                "label": "BOMGuard (BG-01)",
+                "label": "RecipeGuard (BG-01)",
                 "subtitle": "Verify dock scale weights vs PO",
                 "x": 340,
                 "y": 70,
@@ -101,9 +101,9 @@ DEFAULT_MANUFACTURING_TEMPLATES: list[dict[str, Any]] = [
         ],
     },
     {
-        "name": "Shop-Floor CNC Schedule & OEE Sync",
+        "name": "Production-Floor Oven & Line Schedule Sync",
         "description": (
-            "Pulls ERP work orders, synchronizes machine cell swaps via LinePulse, aggregates plant KPIs "
+            "Pulls ERP production runs, synchronizes oven/mixer line swaps via LinePulse, aggregates plant KPIs "
             "with PlantBeacon, and exports updated shift metrics to Google Sheets."
         ),
         "category": "time_savings",
@@ -114,7 +114,7 @@ DEFAULT_MANUFACTURING_TEMPLATES: list[dict[str, Any]] = [
                 "id": "n-erp-in",
                 "kind": "connector_input",
                 "ref_id": "erp_database",
-                "label": "ERP / MES Work Orders",
+                "label": "ERP / MES Production Runs",
                 "subtitle": "Load scheduled vs actual runs",
                 "x": 70,
                 "y": 140,
@@ -126,7 +126,7 @@ DEFAULT_MANUFACTURING_TEMPLATES: list[dict[str, Any]] = [
                 "ref_id": "line_pulse",
                 "agent_id": "line_pulse",
                 "label": "LinePulse (LP-03)",
-                "subtitle": "Detect CNC cell swaps & drift",
+                "subtitle": "Detect oven/mixer swaps & drift",
                 "x": 360,
                 "y": 140,
                 "config": {},
@@ -154,7 +154,7 @@ DEFAULT_MANUFACTURING_TEMPLATES: list[dict[str, Any]] = [
             },
         ],
         "edges": [
-            {"id": "e1", "source": "n-erp-in", "target": "n-line-pulse", "condition": "always", "label": "Work Orders"},
+            {"id": "e1", "source": "n-erp-in", "target": "n-line-pulse", "condition": "always", "label": "Production Runs"},
             {"id": "e2", "source": "n-line-pulse", "target": "n-plant-beacon", "condition": "always", "label": "Sync Metrics"},
             {"id": "e3", "source": "n-plant-beacon", "target": "n-sheets-out", "condition": "always", "label": "Publish Rows"},
         ],
@@ -162,7 +162,7 @@ DEFAULT_MANUFACTURING_TEMPLATES: list[dict[str, Any]] = [
     {
         "name": "Supplier Quality NCR & Chargeback Swarm",
         "description": (
-            "Evaluates incoming defect / shortage claims with QualityShield, calculates invoice recovery via "
+            "Evaluates incoming defect / shortage claims with SafeBatch, calculates invoice recovery via "
             "CostSentry, stages manager review, and outputs a ready-to-send Google Docs NCR packet."
         ),
         "category": "quality",
@@ -184,7 +184,7 @@ DEFAULT_MANUFACTURING_TEMPLATES: list[dict[str, Any]] = [
                 "kind": "agent",
                 "ref_id": "quality_shield",
                 "agent_id": "quality_shield",
-                "label": "QualityShield (QS-04)",
+                "label": "SafeBatch (QS-04)",
                 "subtitle": "Verify claim & draft NCR letter",
                 "x": 340,
                 "y": 140,

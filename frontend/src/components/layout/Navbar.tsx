@@ -44,7 +44,7 @@ export function Navbar({
     setBusyAction("seed");
     try {
       await onSeed();
-      showToast("Loaded sample manufacturing POs, receiving slips & invoices.");
+      showToast("Loaded sample food manufacturing POs, receiving slips & invoices.");
     } catch (err: any) {
       showToast(err.message || "Failed to load demo data.", "error");
     } finally {
@@ -65,21 +65,21 @@ export function Navbar({
   };
 
   return (
-    <header className="h-16 border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-4 lg:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <header className="h-16 border-b border-hairline bg-stonebg/90 backdrop-blur-md px-4 lg:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
       <div className="flex items-center gap-3 min-w-0">
         <FaktryLogo className="h-6 w-7 shrink-0" />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-display font-bold text-base text-slate-950 tracking-tight truncate">
-              Faktry <span className="text-emerald-600">AI</span>
+              Faktry <span className="text-[#C2641C]">AI</span>
             </span>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Apex Precision Mfg
+              Harvest Hearth Foods
             </span>
           </div>
           <p className="hidden md:block text-[11px] text-slate-500 truncate">
-            AI Operations Agents Platform · Cost &amp; Time Savings Swarm
+            Food Manufacturing &amp; Processing Ops · Cost &amp; Time Savings Swarm
           </p>
         </div>
       </div>

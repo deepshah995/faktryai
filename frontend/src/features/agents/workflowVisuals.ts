@@ -23,9 +23,9 @@ export const CANVAS_HEIGHT = 820;
 
 export const SAMPLE_LEAK_CSV = [
   "record_type,external_reference,supplier_name,service_date,quantity,unit,rate,amount",
-  "service_ticket,PO-9014,Precision Alloys LLC,2026-11-24,500,lbs,14.50,7250.00",
-  "load_record,RCV-4410,Precision Alloys LLC,2026-11-25,440,lbs,14.50,6380.00",
-  "invoice,INV-88321,Precision Alloys LLC,2026-11-26,500,lbs,17.20,8600.00",
+  "service_ticket,PO-9014,Maple Ridge Dairy,2026-11-24,1000,lbs,3.20,3200.00",
+  "load_record,RCV-4410,Maple Ridge Dairy,2026-11-25,880,lbs,3.20,2816.00",
+  "invoice,INV-88321,Maple Ridge Dairy,2026-11-26,1000,lbs,3.85,3850.00",
 ].join("\n");
 
 export const EDGE_CONDITIONS: Array<{ value: WorkflowEdgeCondition; label: string }> = [
@@ -129,10 +129,10 @@ export function getNodeVisuals(node: WorkflowNode) {
 
 export function inferAgentAvatarId(label: string): string {
   const lower = label.toLowerCase();
-  if (lower.includes("bom")) return "bom_guard";
+  if (lower.includes("bom") || lower.includes("recipe")) return "bom_guard";
   if (lower.includes("cost")) return "cost_sentry";
   if (lower.includes("line")) return "line_pulse";
-  if (lower.includes("quality")) return "quality_shield";
+  if (lower.includes("quality") || lower.includes("safebatch") || lower.includes("safe batch")) return "quality_shield";
   return "plant_beacon";
 }
 

@@ -208,7 +208,7 @@ export function WorkflowPreviewModal({
         </div>
 
         {/* Scrollable Modal Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-[#f8fafc]">
+        <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-[#fdf9f2]">
           {/* Large Canvas Preview + Selection Readout */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
             <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -233,9 +233,9 @@ export function WorkflowPreviewModal({
             </div>
 
             <div
-              className="relative h-[440px] overflow-auto bg-[#f8fafc]"
+              className="relative h-[440px] overflow-auto bg-[#fdf9f2]"
               style={{
-                backgroundImage: "radial-gradient(#cbd5e1 1px, transparent 1px)",
+                backgroundImage: "radial-gradient(#d6c9b6 1px, transparent 1px)",
                 backgroundSize: `${Math.round(20 * zoom)}px ${Math.round(20 * zoom)}px`,
               }}
             >
@@ -269,7 +269,7 @@ export function WorkflowPreviewModal({
                         markerHeight="6"
                         orient="auto-start-reverse"
                       >
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#78716c" />
                       </marker>
                       <marker
                         id="prev-arrow-emerald"
@@ -280,7 +280,7 @@ export function WorkflowPreviewModal({
                         markerHeight="6"
                         orient="auto-start-reverse"
                       >
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#5d7e2d" />
                       </marker>
                       <marker
                         id="prev-arrow-muted"
@@ -291,7 +291,7 @@ export function WorkflowPreviewModal({
                         markerHeight="6"
                         orient="auto-start-reverse"
                       >
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#cbd5e1" />
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#d6c9b6" />
                       </marker>
                     </defs>
 
@@ -317,12 +317,12 @@ export function WorkflowPreviewModal({
                           fill="none"
                           stroke={
                             isEdgeSel
-                              ? "#0f172a"
+                              ? "#2b1d12"
                               : isTriggered
-                                ? "#059669"
+                                ? "#5d7e2d"
                                 : isSkipped
-                                  ? "#cbd5e1"
-                                  : "#64748b"
+                                  ? "#d6c9b6"
+                                  : "#78716c"
                           }
                           strokeWidth={isEdgeSel ? 3 : isTriggered ? 2.5 : 2}
                           strokeDasharray={
@@ -613,7 +613,7 @@ export function WorkflowPreviewModal({
           ) : (
             <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
               <span>
-                Click <strong>Run Flow Now</strong> above to stream live manufacturing records through this diagram and preview generated outputs here.
+                Click <strong>Run Flow Now</strong> above to stream live food plant records through this diagram and preview generated outputs here.
               </span>
             </div>
           )}

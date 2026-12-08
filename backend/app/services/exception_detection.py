@@ -33,8 +33,8 @@ class ExceptionDetectionService:
 
         detected_exceptions: list[DetectedExceptionData] = []
 
-        # 1. Check Rate & Amount Mismatches between Invoices and Tickets
-        # Group by customer and check matching references
+        # 1. Check Rate & Amount Mismatches between Invoices and POs / Production Runs
+        # Group by supplier/customer and check matching references
         for inv in invoices:
             inv_dict = cls._record_to_dict(inv)
             # Find tickets referenced in normalized_data or by matching customer/date
@@ -56,7 +56,7 @@ class ExceptionDetectionService:
                 if res:
                     detected_exceptions.append(res)
 
-        # 2. Check Quantity / Weight Mismatch between Tickets and Scale / Load Records
+        # 2. Check Quantity / Weight Mismatch between POs/Production Runs and Receiving Slips
         for tkt in tickets:
             tkt_dict = cls._record_to_dict(tkt)
             tkt_meta = tkt.normalized_data or {}
@@ -77,7 +77,7 @@ class ExceptionDetectionService:
                 if res:
                     detected_exceptions.append(res)
 
-        # 3. Check Dispatch vs Ticket discrepancies
+        # 3. Check Production Schedule vs Floor Run discrepancies
         for disp in dispatches:
             disp_dict = cls._record_to_dict(disp)
             disp_meta = disp.normalized_data or {}
@@ -98,8 +98,8 @@ class ExceptionDetectionService:
                 if res:
                     detected_exceptions.append(res)
 
-        # 4. Check Unbilled Completed Jobs
-        # Service tickets with status 'completed' that have no invoice referencing them
+        # 4. Check Unbilled Completed Production Runs
+        # Completed production runs / orders with no invoice referencing them
         billed_ticket_refs = set()
         for inv in invoices:
             meta = inv.normalized_data or {}
@@ -120,11 +120,11 @@ class ExceptionDetectionService:
                     )
                     # If not explicitly billed or customer invoice missing this line
                     if not matching_inv or tkt.external_reference not in billed_ticket_refs:
-                        title = f"Unbilled Completed Service Ticket: {tkt.external_reference} ({tkt.customer_reference})"
+                        title = f"Unbilled Completed Production Run: {tkt.external_reference} ({tkt.customer_reference})"
                         desc = (
-                            f"Ticket {tkt.external_reference} for customer {tkt.customer_reference} "
+                            f"Production run {tkt.external_reference} for account {tkt.customer_reference} "
                             f"is marked completed with recorded amount ${tkt.amount:.2f}, "
-                            f"but has not been included on any customer invoice."
+                            f"but has not been included on any invoice."
                         )
                         detected_exceptions.append(DetectedExceptionData(
                             exception_type="unbilled_job",
@@ -151,9 +151,9 @@ class ExceptionDetectionService:
             if len(inv_list) > 1:
                 inv_refs = [i.external_reference for i in inv_list]
                 dupe_amount = sum(i.amount or 0.0 for i in inv_list[1:])
-                title = f"Duplicate Billing Detected for Ticket {t_ref}"
+                title = f"Duplicate Billing Detected for Order {t_ref}"
                 desc = (
-                    f"Service Ticket {t_ref} was billed on multiple invoices: {', '.join(inv_refs)}. "
+                    f"Order / Production Run {t_ref} was billed on multiple invoices: {', '.join(inv_refs)}. "
                     f"Potential duplicate charge: ${dupe_amount:.2f}."
                 )
                 detected_exceptions.append(DetectedExceptionData(

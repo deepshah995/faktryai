@@ -121,7 +121,7 @@ const PALETTE_GROUPS: Array<{ heading: string; items: PaletteBlueprint[] }> = [
         agentId: "bom_guard",
         title: "Materials Agent",
         subtitle: "Checks weights vs. POs",
-        badgeText: "BOMGuard",
+        badgeText: "RecipeGuard",
       },
       {
         kind: "agent",
@@ -145,7 +145,7 @@ const PALETTE_GROUPS: Array<{ heading: string; items: PaletteBlueprint[] }> = [
         agentId: "quality_shield",
         title: "Quality Agent",
         subtitle: "Bundles QA & claim proof",
-        badgeText: "QualityShield",
+        badgeText: "SafeBatch",
       },
       {
         kind: "agent",
@@ -195,7 +195,7 @@ function agentTitleFromHint(hint: SandboxAgentHint | undefined, fallbackTitle: s
     return {
       agentId: "bom_guard",
       title: fallbackTitle,
-      badgeText: "BOMGuard",
+      badgeText: "RecipeGuard",
       subtitle: "Side-by-side spreadsheet check",
     };
   }
@@ -215,14 +215,14 @@ function buildStarterGraph(
   erpStack: string[],
   agentDeployments: SandboxAgentHint[]
 ): { nodes: SandboxNode[]; edges: SandboxEdge[] } {
-  const primaryErp = erpStack[0] || "ERP / Shop Sheets";
+  const primaryErp = erpStack[0] || "ERP / Plant Sheets";
   const a1 = agentTitleFromHint(agentDeployments[0], "Materials Agent");
   const a2 = agentTitleFromHint(
     agentDeployments[1] || {
       agent_id: "cost_sentry",
       agent_name: "Billing Agent",
       code_name: "CostSentry",
-      focus: "Flags price creep & unbilled jobs",
+      focus: "Flags price creep & unbilled runs",
     },
     "Billing Agent"
   );
@@ -829,9 +829,9 @@ export function SkeletalWorkflowSandbox({
 
         {/* Interactive Drag-and-Wire Canvas */}
         <div
-          className="flex-1 min-w-0 overflow-x-auto bg-[#f8fafc] select-none"
+          className="flex-1 min-w-0 overflow-x-auto bg-[#fdf9f2] select-none"
           style={{
-            backgroundImage: "radial-gradient(#cbd5e1 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(#d6c9b6 1px, transparent 1px)",
             backgroundSize: "18px 18px",
           }}
         >
@@ -861,7 +861,7 @@ export function SkeletalWorkflowSandbox({
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#78716c" />
                 </marker>
                 <marker
                   id="sandbox-arrow-emerald"
@@ -872,7 +872,7 @@ export function SkeletalWorkflowSandbox({
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#5d7e2d" />
                 </marker>
               </defs>
 
@@ -897,7 +897,7 @@ export function SkeletalWorkflowSandbox({
                     key={edge.id}
                     d={d}
                     fill="none"
-                    stroke={isFlowLit ? "#059669" : "#64748b"}
+                    stroke={isFlowLit ? "#5d7e2d" : "#78716c"}
                     strokeWidth={isFlowLit ? 2.6 : 1.8}
                     markerEnd={
                       isFlowLit
@@ -913,12 +913,12 @@ export function SkeletalWorkflowSandbox({
                   <path
                     d={`M ${draftWire.x1} ${draftWire.y1} C ${draftWire.x1 + Math.max(45, Math.abs(draftWire.x2 - draftWire.x1) * 0.45)} ${draftWire.y1}, ${draftWire.x2 - Math.max(45, Math.abs(draftWire.x2 - draftWire.x1) * 0.45)} ${draftWire.y2}, ${draftWire.x2} ${draftWire.y2}`}
                     fill="none"
-                    stroke="#059669"
+                    stroke="#5d7e2d"
                     strokeWidth={2.4}
                     strokeDasharray="6 4"
                     markerEnd="url(#sandbox-arrow-emerald)"
                   />
-                  <circle cx={draftWire.x2} cy={draftWire.y2} r={4.5} fill="#059669" />
+                  <circle cx={draftWire.x2} cy={draftWire.y2} r={4.5} fill="#5d7e2d" />
                 </g>
               )}
             </svg>

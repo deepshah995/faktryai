@@ -29,7 +29,7 @@ export function TourWelcomeModal({
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-bold text-blue-700">
             <Sparkles className="h-4 w-4" />
-            Faktry AI Manufacturing Swarm · Quick Tour
+            Faktry AI Food Production Swarm · Quick Tour
           </div>
           <button
             type="button"
@@ -43,10 +43,10 @@ export function TourWelcomeModal({
 
         <div className="p-6 space-y-4">
           <h2 className="text-lg font-bold text-slate-900">
-            Welcome to Your Manufacturing Agent Swarm
+            Welcome to Your Food Manufacturing Agent Swarm
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Built with the Google Antigravity SDK to find cost leaks, reclaim engineering &amp;
+            Built with the Google Antigravity SDK to find cost leaks, reclaim production, QA &amp;
             finance hours, and connect directly with your plant&apos;s tools.
           </p>
 
@@ -56,8 +56,8 @@ export function TourWelcomeModal({
               <div>
                 <p className="font-bold text-slate-900">Google Sheets, Docs &amp; ERP Sync</p>
                 <p className="text-slate-600 mt-0.5">
-                  Import receiving scale slips, POs, and work orders, or export cost savings and
-                  supplier NCR briefs automatically.
+                  Import receiving scale slips, POs, and production runs, or export cost savings and
+                  supplier non-conformance (NCR) briefs automatically.
                 </p>
               </div>
             </div>
@@ -67,8 +67,8 @@ export function TourWelcomeModal({
               <div>
                 <p className="font-bold text-slate-900">Drag &amp; Drop Swarm Builder</p>
                 <p className="text-slate-600 mt-0.5">
-                  Customize workflows visually across BOMGuard, CostSentry, LinePulse,
-                  QualityShield, and PlantBeacon with a $500 manager gate.
+                  Customize workflows visually across RecipeGuard, CostSentry, LinePulse,
+                  SafeBatch, and PlantBeacon with a $500 manager gate.
                 </p>
               </div>
             </div>

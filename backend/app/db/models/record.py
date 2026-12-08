@@ -17,7 +17,7 @@ class OperationalRecord(Base, TimestampMixin):
     service_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     amount: Mapped[float | None] = mapped_column(Float, nullable=True)
     quantity: Mapped[float | None] = mapped_column(Float, nullable=True)
-    unit: Mapped[str | None] = mapped_column(String(50), nullable=True)  # tons, yards, pulls, hours, gallons
+    unit: Mapped[str | None] = mapped_column(String(50), nullable=True)  # tons, lbs, cases, batches, hours
     rate: Mapped[float | None] = mapped_column(Float, nullable=True)
     status: Mapped[str] = mapped_column(String(50), nullable=False, default="completed")  # completed, pending, billed, cancelled
     source_document_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("source_documents.id", ondelete="SET NULL"), nullable=True)

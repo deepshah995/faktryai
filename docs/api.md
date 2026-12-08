@@ -1,6 +1,6 @@
 # REST API Reference
 
-The Operations Agent exposes REST APIs versioned under `/api`.
+The Faktry AI Food Manufacturing Operations Swarm exposes REST APIs versioned under `/api`.
 
 Interactive Swagger UI documentation is available at `http://localhost:8000/docs`.
 
@@ -12,7 +12,7 @@ Interactive Swagger UI documentation is available at `http://localhost:8000/docs
 Authenticates a user and issues a Bearer JWT.
 ```json
 {
-  "email": "manager@apexwaste.com",
+  "email": "manager@apexmfg.com",
   "password": "OperationsPass123!"
 }
 ```
@@ -35,7 +35,7 @@ Uploads a CSV file (multipart/form-data) and returns inferred column mappings, s
 Commits a batch of validated operational records.
 
 ### `POST /api/records/seed-demo`
-Populates realistic industrial services records (roll-off dumpster hauls, scale weight tickets, invoices, and dispatch logs).
+Populates realistic food manufacturing operational records for Harvest Hearth Foods (ingredient POs, receiving dock scale slips, supplier/customer invoices, production runs, oven/mixer line schedules, and supplier NCR claims).
 
 ---
 
@@ -55,7 +55,7 @@ Returns summary metrics (counts by severity, status, total at-risk dollar discre
 ## Investigations & Approvals
 
 ### `POST /api/investigations/trigger`
-Triggers stateful LangGraph investigation for a given `exception_id`.
+Triggers a stateful Google Antigravity SDK swarm investigation for a given `exception_id`.
 
 ### `GET /api/investigations/{id}`
 Retrieves complete investigation details with side-by-side records, root cause findings, and grounded evidence items.
@@ -65,16 +65,32 @@ Processes a human manager's review decision (`approved`, `rejected`, `revision_r
 ```json
 {
   "decision": "approved",
-  "reviewer_comment": "Approved credit memo issuance."
+  "reviewer_comment": "Approved credit memo issuance. Discrepancy confirmed by receiving dock scale slip."
 }
 ```
+
+---
+
+## Swarm Agents, Workflows & Connectors
+
+### `GET /api/agents` · `POST /api/agents/{agent_id}/run` · `POST /api/agents/{agent_id}/chat`
+Lists, executes, and chats with the 5 specialized food production swarm agents (`bom_guard` / **RecipeGuard**, `cost_sentry` / **CostSentry**, `line_pulse` / **LinePulse**, `quality_shield` / **SafeBatch**, `plant_beacon` / **PlantBeacon**).
+
+### `GET /api/workflows` · `POST /api/workflows/{id}/run`
+Manages and executes visual Drag & Drop Swarm DAG pipelines via the Google Antigravity SDK runner.
+
+### `GET /api/connectors` · `POST /api/connectors/{id}/sync`
+Manages read-only and export connectors for Google Sheets, Google Docs, Food ERP/SQL (Fishbowl, NetSuite, QuickBooks, PostgreSQL), and Slack alerts.
+
+### `GET /api/previews/{slug}` · `POST /api/previews/generate`
+Serves and creates read-only Food Manufacturing Ops Audit Previews for prospect bakeries and food producers.
 
 ---
 
 ## Audit & Analytics
 
 ### `GET /api/analytics/summary`
-Returns high-level KPI dashboard metrics.
+Returns high-level KPI dashboard metrics (captured savings, at-risk variance, hours saved MTD, and reconciliation health).
 
 ### `GET /api/audit`
 Returns chronological audit events for the tenant.

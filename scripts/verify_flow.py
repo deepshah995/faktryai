@@ -4,7 +4,7 @@ from backend.main import app
 
 def run_verification():
     print("=" * 70)
-    print("  FAKTRY AI MANUFACTURING SWARM - END-TO-END EXECUTION VERIFICATION")
+    print("  FAKTRY AI FOOD MANUFACTURING SWARM - END-TO-END VERIFICATION")
     print("=" * 70)
 
     client = TestClient(app)
@@ -27,8 +27,8 @@ def run_verification():
     print(f"  Authenticated as: {user_info['display_name']} (Role: {user_info['role']})")
     headers = {"Authorization": f"Bearer {token}"}
 
-    # 3. Seed demo manufacturing operational records
-    print("\n[Step 3] Seeding Manufacturing Operational Records:")
+    # 3. Seed demo food manufacturing operational records
+    print("\n[Step 3] Seeding Food Manufacturing Operational Records:")
     res_seed = client.post("/api/records/seed-demo", headers=headers)
     seed_data = res_seed.json()
     print(f"  Imported {seed_data['imported_count']} records ({seed_data['skipped_duplicates_count']} duplicates skipped)")
@@ -75,7 +75,7 @@ def run_verification():
         f"/api/approvals/{approval_id}/review",
         json={
             "decision": "approved",
-            "reviewer_comment": "Approved credit memo issuance. Discrepancy confirmed by scale receipt.",
+            "reviewer_comment": "Approved credit memo issuance. Discrepancy confirmed by receiving dock scale slip.",
         },
         headers=headers,
     )

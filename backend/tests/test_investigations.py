@@ -8,7 +8,7 @@ def test_end_to_end_investigation_and_approval(client, auth_headers):
     target_exc = exceptions[0]
     exc_id = target_exc["id"]
 
-    # 2. Trigger LangGraph investigation
+    # 2. Trigger Antigravity Swarm investigation
     res_inv = client.post(
         "/api/investigations/trigger",
         json={"exception_id": exc_id, "user_notes": "Operations review requested."},
@@ -41,7 +41,7 @@ def test_end_to_end_investigation_and_approval(client, auth_headers):
         f"/api/approvals/{approval_id}/review",
         json={
             "decision": "approved",
-            "reviewer_comment": "Approved credit memo issuance. Discrepancy confirmed by scale ticket.",
+            "reviewer_comment": "Approved credit memo issuance. Discrepancy confirmed by receiving scale slip.",
         },
         headers=auth_headers,
     )

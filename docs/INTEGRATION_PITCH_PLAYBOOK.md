@@ -1,109 +1,112 @@
-# Faktry AI — Enterprise Integration & Pitch Playbook
+# Faktry AI — Food Manufacturing Enterprise Integration & Pitch Playbook
 
-> **Executive Summary:** A comprehensive sales, architecture, and objection-handling guide designed to assure B2B industrial service, hauling, logistics, and supply chain executives that Faktry AI integrates seamlessly into their existing systems with **zero operational disruption**, **no ERP replacement**, and **zero initial IT overhead**. While Waste & Recycling serves as the initial reference showcase, the underlying engine is **100% industry-agnostic**.
+> **Executive Summary:** A comprehensive sales, architecture, and objection-handling guide designed to assure commercial bakeries, prepared-food plants, and specialty food manufacturers that Faktry AI integrates seamlessly into their existing ERP and spreadsheet workflows with **zero operational disruption**, **no ERP replacement**, and **zero initial IT overhead**.
 
 ---
 
 ## Table of Contents
 1. [The Executive Pitch (30-Second Hook)](#1-the-executive-pitch-30-second-hook)
-2. [Universal Architecture & Multi-Industry Expansion](#2-universal-architecture--multi-industry-expansion)
+2. [Food Manufacturing Swarm Architecture & 5 Agents](#2-food-manufacturing-swarm-architecture--5-agents)
 3. [Core Integration Philosophy: The Non-Invasive Sidecar](#3-core-integration-philosophy-the-non-invasive-sidecar)
 4. [The 3-Tier Integration Ladder (Crawl, Walk, Run)](#4-the-3-tier-integration-ladder-crawl-walk-run)
-5. [Industry Software & ERP Compatibility Matrix](#5-industry-software--erp-compatibility-matrix)
+5. [Food Manufacturing Software & ERP Compatibility Matrix](#5-food-manufacturing-software--erp-compatibility-matrix)
 6. [Data Ingestion & Schema Alignment Specifications](#6-data-ingestion--schema-alignment-specifications)
-7. [Enterprise Security & Governance Guarantees](#7-enterprise-security--governance-guarantees)
+7. [Enterprise Security, CFIA SFCR & HACCP Governance Guarantees](#7-enterprise-security-cfia-sfcr--haccp-governance-guarantees)
 8. [Word-for-Word Objection Handling Scripts](#8-word-for-word-objection-handling-scripts)
-9. [The 14-Day "Leakage Audit" Pilot Framework](#9-the-14-day-leakage-audit-pilot-framework)
+9. [The 14-Day "Margin & Compliance Audit" Pilot Framework](#9-the-14-day-margin--compliance-audit-pilot-framework)
 
 ---
 
 ## 1. The Executive Pitch (30-Second Hook)
 
-### The Problem Industrial Leaders Face
-Every B2B industrial hauling, field service, and logistics company bleeds **1% to 4% of top-line revenue** to operational exceptions:
-- Jobs performed at signed contract rates that get invoiced at default price book rates.
-- Scale house or facility weight slips showing 8.5 tons while the customer invoice bills 11.25 tons (or vice versa).
-- Weekend emergency runs or extra labor performed by drivers/technicians that were never added to a customer bill.
-- Duplicate invoices issued on separate billing cycles for the same job.
+### The Problem Commercial Bakeries & Food Producers Face
+Every commercial bakery and food manufacturer bleeds **1% to 4% of gross margin**—plus dozens of QA and finance hours every week—to operational disconnects:
+- Bulk flour, butter, liquid egg, dairy, and sugar POs placed at contracted tier rates that suppliers invoice at higher unit prices or with unapproved fuel/drum surcharges.
+- Receiving dock scale slips showing 1,200 kg or 4.0 tons received while the supplier invoice bills 1,350 kg or 6.8 tons—or dough/kettle batch yields drifting quietly above standard recipe tolerances.
+- Rush wholesale bakery or private-label co-pack batches completed on the floor and shipped to grocers/cafes that were never converted into AR invoices.
+- Duplicate supplier invoices or duplicate grocery EDI promotional deductions slipping across separate AP/AR runs.
+- Allergen-aware mixer/oven schedule swaps and scattered lot COAs turning CFIA SFCR / HACCP / SQF / BRCGS mock-recall audits into half-day binder hunts.
 
 ### The Pitch Verbatim
-> *"We do not ask you to rip and replace your ERP, dispatch system, or scale software. Faktry AI functions as a **read-only audit sidecar**.*
-> 
-> *Your drivers keep using their existing tablets. Your dispatchers stay in their current dispatch screen. Your billing team keeps using QuickBooks, NetSuite, or Soft-Pak. Faktry AI quietly cross-examines the data flowing between those systems to catch discrepancies before customer invoices go out the door."*
+> *"We do not ask you to rip and replace Fishbowl, NetSuite, QuickBooks, or your floor batch sheets. Faktry AI functions as a **read-only audit sidecar**.*
+>
+> *Your receiving team keeps logging dock weights. Your production leads keep running the bake and cook schedules. Your finance team stays in Fishbowl, NetSuite, or QuickBooks. Faktry AI quietly cross-examines the data flowing between those systems—catching ingredient price creep, short-ships, recipe yield loss, unbilled orders, and allergen/lot gaps before cash leaks out the door."*
 
 ---
 
-## 2. Universal Architecture & Multi-Industry Expansion
+## 2. Food Manufacturing Swarm Architecture & 5 Agents
 
-### Why Waste & Recycling Was the Initial Anchor Vertical
-The original reference showcase was built around commercial waste management and industrial recycling because it represents the **ultimate operational stress test**. 
+### Why Commercial Bakeries & Food Producers Are the Anchor Vertical
+In food production, an operator must reconcile **4 disconnected operational paper trails** for every ingredient lot and finished batch:
+1. **The Production & Line Schedule** (planned mixer, proofer, kettle, or oven line and allergen changeover sequence)
+2. **The Receiving Dock Scale Slip & Batch Log** (certified net ingredient weight received or actual recipe batch consumption)
+3. **The QA & Traceability Record** (incoming ingredient lot codes, COAs, sanitation swabs, and HACCP / CFIA SFCR / SQF compliance logs)
+4. **The Supplier & Customer Invoice** (contracted PO unit rates, EDI allowances, and wholesale order billing)
 
-In waste and recycling, an operator must reconcile **4 conflicting paper trails** for every single service event:
-1. **The Dispatch Log** (what was scheduled in the route management system)
-2. **The Driver's Field Ticket** (what was actually serviced, container size, driver signature)
-3. **The Scale House Receipt** (certified gross vs. tare weight & tipping disposal fee)
-4. **The Accounting Invoice** (what was actually billed to the customer)
+Because these records live across disconnected silos (Fishbowl/NetSuite/SAP B1, QuickBooks, Excel batch sheets, receiving dock scales, and PDF invoices), margin leakage and audit scramble are systemic.
 
-Because these 4 records live in completely disconnected silos (telematics, scale indicators, driver paper/tablets, and accounting software), revenue leakage is systemic. **If an automated reconciliation engine can master waste management, it can seamlessly master any B2B logistics or field service business.**
+### The 5 Specialized Food Production Swarm Agents
+Faktry AI deploys a coordinated 5-agent swarm powered by the **Google Antigravity SDK**:
+
+| Agent | Code | Core Responsibility |
+| :--- | :--- | :--- |
+| **RecipeGuard** | `BG-01` | Reconciles receiving dock scale slips against supplier POs and detects recipe/formula yield loss and over-consumption. |
+| **CostSentry** | `CS-02` | Performs 3-way PO, production run, and invoice audits to stop ingredient price creep, duplicate AP bills, and unbilled wholesale orders. |
+| **LinePulse** | `LP-03` | Keeps ERP schedules synced with plant-floor oven, mixer, and packaging line swaps plus allergen/Kosher/Halal washdown changeovers. |
+| **SafeBatch** | `QS-04` | Compiles certified receiving slips, lot COAs, and inspection records into 1-click Supplier NCRs and CFIA SFCR / HACCP / SQF recall packets. |
+| **PlantBeacon** | `PB-05` | Synthesizes plant-wide cost savings (`$`), reclaimed QA/finance hours, line benchmarks, and weekly Google Docs & Sheets briefings. |
 
 ### The Universal Core Data Model
-The underlying database entities (`OperationalRecord`, `OperationalException`, `InvestigationDetail`, `Approval`) are intentionally abstract and industry-neutral:
+The underlying entities (`OperationalRecord`, `OperationalException`, `Investigation`, `Approval`) remain cleanly structured across any food plant workflow:
 
-- **`external_reference`**: Work Order #, Ticket #, Bill of Lading (BOL), Scale Slip, Manifest #, Dispatch ID
-- **`customer_reference`**: Customer Name, Account #, Job Site, Facility ID
-- **`service_date`**: Date of service, pickup, delivery, or billing
-- **`quantity` & `unit`**: Tons, yards, gallons, hours, pulls, pallets, miles, loads, barrels
-- **`rate` & `amount`**: Unit price ($) and extended total billed amount ($)
+- **`external_reference`**: PO #, Production Run WO #, Receiving Slip #, Lot #, Invoice #, Schedule ID
+- **`customer_reference`**: Supplier Name, Wholesale Buyer, Grocery Account, or Plant Facility
+- **`service_date`**: Date of receiving, batch run, shipment, or billing
+- **`quantity` & `unit`**: `lbs`, `kg`, `tons`, `cases`, `batches`, `totes`, `pallets`, `hours`
+- **`rate` & `amount`**: Unit cost/price ($) and extended line total ($)
 
-### The 5 Universal Exception Engines
-Every industrial B2B operation experiences the same five failure modes:
-
-| Exception Rule | What It Detects | Example Across Industries |
+### The 5 Deterministic Exception Engines
+| Exception Rule | What It Detects | Food Manufacturing Example |
 | :--- | :--- | :--- |
-| **1. Rate Mismatch** | Price billed does not match agreed field ticket or contract rate. | Contract specifies $80/ton; billing clerk invoices at $95/ton (or underbills at $65/ton). |
-| **2. Quantity Mismatch** | Invoiced quantity differs from physical measurement or weight slip. | Driver delivered 8.5 tons per certified scale slip; customer was billed for 11.25 tons. |
-| **3. Unbilled Completed Job** | Work was marked completed in dispatch/field logs, but no invoice was ever issued. | Driver completed an emergency Saturday roll-off pull; ticket was never converted to an invoice ($1,450 leaked). |
-| **4. Duplicate Billing** | The exact same job or ticket reference was billed across two different invoices. | Ticket #5544 charged on both Invoice #8801 and Invoice #8802. |
-| **5. Dispatch Discrepancy** | Schedule or vehicle assigned in dispatch does not match actual field execution. | Truck reassigned morning of job; route cost misallocated to the wrong customer contract. |
+| **1. Rate Mismatch** | Invoice unit price or line total diverges from contracted PO or batch order. | Contract specifies `$3.40/lb` for cultured butter; supplier invoices `$3.85/lb` (+$360.00 overcharge on 800 lbs). |
+| **2. Quantity Mismatch** | Invoiced/logged quantity differs from certified receiving scale slip or batch yield weight. | Receiving dock scale `RCV-110` weighs `4.0 tons` (or `1,200 kg` sugar); supplier invoices `6.8 tons` (or `1,350 kg`). |
+| **3. Unbilled Completed Batch** | Production run is marked completed and shipped, with no AR invoice posted. | Rush sourdough loaf batch `WO-9912` shipped to Cedar Creek Artisan Grocers without billing (`$1,450.00` recovered). |
+| **4. Duplicate Billing** | The exact same PO or production reference is billed across multiple invoices. | Liquid whole egg lot `WO-5544` billed on both `INV-8801` and `INV-8802` (`$780.00` blocked). |
+| **5. Schedule & Line Discrepancy** | Planned ERP oven/mixer line or shift date differs from floor execution. | Batch `WO-3319` moved from `OVEN-LINE-01` to `OVEN-LINE-03` for allergen washdown; ERP routing & sanitation log updated. |
 
-### Multi-Industry Application Matrix
-With **zero backend code changes**, Faktry AI can be pitched and deployed across multiple multi-billion-dollar industrial sectors:
+### Food & Beverage Subsector Matrix
+With **zero backend code changes**, Faktry AI adapts across food manufacturing verticals:
 
-| Industry Vertical | Primary Documents Reconciled | Revenue Leakage Prevented |
+| Food Subsector | Primary Documents Reconciled | Margin & Compliance Value |
 | :--- | :--- | :--- |
-| **Commercial Waste & Recycling** | Driver tickets, scale receipts, dispatch logs, customer invoices | Tonnage over/under-billing, unbilled compactor pulls, duplicate disposal charges |
-| **Aggregates, Sand & Gravel** | Quarry scale tickets, driver haul sheets, contractor bills | Pit gate fee variances, unbilled standby/waiting time, weight ticket discrepancies |
-| **Ready-Mix Concrete** | Batch plant tickets, delivery pour slips, customer invoices | Short-load fees, extra water/chemical add-on fees, plant demurrage disputes |
-| **Bulk Freight & Drayage** | Bills of Lading (BOL), scale slips, carrier freight bills | Fuel surcharge calculation errors, detention time disputes, weight classification errors |
-| **Heavy Equipment Rental** | Dispatch mobilization logs, return condition inspections, rental invoices | Unbilled damage repairs, unbilled extra engine meter hours, transport charge mismatches |
-| **Oilfield & Environmental Services** | Vacuum truck run tickets, disposal facility manifests, E&P operator invoices | Water haul volume disputes, unbilled weekend standby, manifest disposal fee mismatches |
-| **Scrap Metal & Material Recovery** | Yard scale tickets, grading inspection slips, supplier settlement sheets | Metal grade downgrade disputes, improper scale tare deductions, pricing formula variances |
+| **Wholesale & Commercial Bakeries** | Flour/dairy/egg POs, dock scale slips, bake batch sheets, cafe/grocer invoices | Flour/butter price creep, dough trim/yield loss, unbilled rush cafe drops, CFIA SFCR lot trace |
+| **Frozen Dough & Par-Baked Goods** | Fishbowl BOMs, cold-dock receipts, EDI remittances, QuickBooks invoices | Short-weighed butter cartons, duplicate EDI promo deductions, SQF & Kosher line tracking |
+| **Kettle Sauces & Prepared Meals** | NetSuite / Infor POs, kettle cook-chill logs, sanitation swabs, supplier invoices | Dairy/spice surcharge drift, kettle fill shrink, Halal & sesame/dairy changeover protection |
+| **Allergen-Free & Specialty Milling** | SAP Business One / Sage POs, barcode grain lot scans, ELISA swab logs | Super-sack grain shortages, organic/GF premium overbilling, BRCGS/SQF mock-recall readiness |
+| **Confectionery, Dairy & Co-Packers** | Bulk liquid/cacao receipts, packaging line runs, tolling & co-pack invoices | Couverture/sugar weight variances, unbilled private-label co-pack pallets, supplier NCR packets |
 
-### Pitch Customization & White-Labeling (In Minutes)
-When pitching a prospect outside waste management, you can customize the system in minutes:
-1. **Tenant Branding**: Change the tenant switcher from *"Apex Industrial Waste & Recycling"* to your prospect's company name.
-2. **Terminology & Units**: Configure units to match their business (`"tons, pulls, yards"` for hauling; `"hours, meters"` for equipment rental; `"pallets, miles"` for freight).
-3. **Sample Templates**: Provide their specific document templates (e.g. `Bill of Lading` instead of `Scale Ticket`) via the built-in spreadsheet downloader.
+### Prospect Customization (In Minutes)
+- **Read-Only Audit Previews (`/audit-preview/[slug]`)**: Generate a tailored, honest preview for any bakery or food producer (such as **Harvest Hearth Foods** or a regional bakery prospect) detecting their ERP stack (Fishbowl, NetSuite, QuickBooks, SAP Business One, Sage, Infor, EDI) and food-safety standards (CFIA SFCR, HACCP, SQF, BRCGS, ISO 22000, Organic, Halal, Kosher, Gluten-Free).
 
 ---
 
 ## 3. Core Integration Philosophy: The Non-Invasive Sidecar
 
-Most enterprise software pitches fail because they demand workflow changes. Faktry AI adheres to three strict architectural guardrails:
+Most plant software initiatives stall because they force floor operators to change habits. Faktry AI adheres to three strict architectural guardrails:
 
 ```mermaid
 graph TD
-    subgraph ExistingOperations["Existing Customer Systems (Unchanged)"]
-        A["Driver Mobile / Scale House<br/>(Scale slips, work orders, BOLs)"]
-        B["Dispatch & Routing<br/>(Fleet logs, completed runs)"]
-        C["Accounting & ERP<br/>(Soft-Pak, WasteWorks, QuickBooks, NetSuite)"]
+    subgraph ExistingOperations["Existing Plant Systems (Unchanged)"]
+        A["Receiving Dock & Floor Logs<br/>(Scale slips, batch sheets, lot COAs)"]
+        B["Production & Line Scheduling<br/>(Oven/mixer schedules, allergen washdowns)"]
+        C["Accounting & Inventory ERP<br/>(Fishbowl, NetSuite, QuickBooks, SAP B1)"]
     end
 
     subgraph FaktrySidecar["Faktry AI (Read-Only Sidecar Layer)"]
-        D["Ingestion & Column Synonyms<br/>(Auto-detects formats)"]
-        E["Deterministic Rule Engine<br/>(Finds price, weight, dupes)"]
-        F["LangGraph AI Investigator<br/>(Gathers proof side-by-side)"]
-        G["Human Approval Queue<br/>(One-click manager review)"]
+        D["Ingestion & Column Synonyms<br/>(Auto-detects CSV/Sheet headers)"]
+        E["Deterministic Rule Engine<br/>(Finds price, weight, yield, dupes)"]
+        F["Google Antigravity SDK Swarm<br/>(Evidence, math & NCR assembly)"]
+        G["Human Approval Queue<br/>(One-click manager sign-off)"]
     end
 
     A -.->|Read-Only Export / Sync| D
@@ -113,127 +116,123 @@ graph TD
     G -.->|Optional Approved Adjustment| C
 ```
 
-1. **Zero Write Permissions Required Initially:** Ingestion runs purely on read-only database replicas, automated report drops, or standard spreadsheet exports.
-2. **Deterministic Math + AI Evidence Gathering:** Discrepancy calculations are 100% deterministic (no hallucinated numbers). AI is reserved for contextual document inspection and natural-language root cause explanation.
-3. **Human-in-the-Loop by Design:** The system never issues rebills, credit memos, or adjustments automatically. A human operations manager must review the side-by-side evidence and click **Approve**.
+1. **Zero Write Permissions Required Initially:** Ingestion runs on read-only database replicas, Google Sheets links, or standard CSV/PDF exports.
+2. **Deterministic Math + Grounded AI Evidence Gathering:** Discrepancy calculations are 100% deterministic Python math (zero LLM arithmetic). The Google Antigravity SDK swarm acts as a disciplined audit analyst compiling citations side-by-side.
+3. **Human-in-the-Loop by Design:** The system never posts ERP adjustments, vendor chargebacks, or credit memos automatically. High-value items (`>=$500`) pause in `awaiting_approval` until an authorized plant manager clicks **Approve**.
 
 ---
 
 ## 4. The 3-Tier Integration Ladder (Crawl, Walk, Run)
 
-We eliminate IT friction by offering three progressive integration levels. Customers typically start at Tier 1 on Day 1, move to Tier 2 in Week 2, and evaluate Tier 3 once ROI is proven.
+We eliminate IT friction with three progressive tiers. Plants start at Tier 1 on Day 1, connect Tier 2 in Week 2, and optionally enable Tier 3 once ROI is verified.
 
 ```mermaid
 graph LR
     subgraph Tier1["Tier 1: Day 1 (Crawl)"]
-        T1A["Spreadsheet / PDF Drop"] --> T1B["Immediate Audit Findings"]
+        T1A["CSV / Google Sheets / PDF Drop"] --> T1B["Immediate Audit Findings"]
     end
     subgraph Tier2["Tier 2: Week 2 (Walk)"]
-        T2A["Read-Only DB Replica / SFTP"] --> T2B["Automated Nightly Reconciliation"]
+        T2A["Read-Only ERP Replica / Sheets Sync"] --> T2B["Automated Daily Reconciliation"]
     end
     subgraph Tier3["Tier 3: Month 2 (Run)"]
-        T3A["REST API / ERP Webhooks"] --> T3B["Closed-Loop Billing Corrections"]
+        T3A["REST API / Approved Exports"] --> T3B["Closed-Loop Credit & NCR Workflows"]
     end
 ```
 
 ### Tier 1: "Drop & Go" (Day 1 — Zero IT Involvement)
-- **Mechanism:** Billing clerk or operations manager exports standard weekly CSV or Excel reports from their existing billing software, or drags PDF scale tickets into the browser.
+- **Mechanism:** AP/AR clerk or QA coordinator exports standard weekly CSV/Excel files from Fishbowl, NetSuite, or QuickBooks, connects a Google Sheet, or drops PDF supplier invoices and receiving slips into the browser.
 - **Customer IT Effort:** **0 hours**.
-- **Customer Reassurance:** *"You can test this today with last month's records. You don't need a single meeting with your IT department."*
+- **Customer Reassurance:** *"Test this today with last month's flour, dairy, and packaging exports. Zero IT tickets required."*
 
-### Tier 2: "Automated Read-Only Sync" (Week 2 — 1 Hour IT Setup)
-- **Mechanism:** Read-only database user connection (PostgreSQL, MySQL, SQL Server) or a scheduled SFTP report drop. Faktry AI periodically pulls newly created tickets and invoices.
-- **Customer IT Effort:** **< 1 hour** (creating a read-only credential).
-- **Customer Reassurance:** *"Read-only access means our software has zero ability to write to, lock, or corrupt your production database tables."*
+### Tier 2: "Automated Read-Only Sync" (Week 2 — < 1 Hour Setup)
+- **Mechanism:** Read-only database user (`SELECT` only on PostgreSQL, MySQL, SQL Server), scheduled SFTP drop, or live Google Sheets connector.
+- **Customer IT Effort:** **< 1 hour**.
+- **Customer Reassurance:** *"Read-only access means Faktry AI cannot write to, lock, or alter your Fishbowl, NetSuite, or QuickBooks production tables."*
 
-### Tier 3: "Closed-Loop Automation" (Month 2 — Enterprise)
-- **Mechanism:** Two-way integration via webhooks or REST API. When an operations manager clicks **"Approve Fix"** on an overbilling or unbilled job, Faktry AI pushes the correction (or draft credit memo) back into their ERP.
-- **Customer IT Effort:** **2–4 hours** (API key configuration).
-- **Customer Reassurance:** *"The API only executes actions that an authorized human manager explicitly clicks to approve."*
+### Tier 3: "Closed-Loop Governance" (Month 2 — Enterprise)
+- **Mechanism:** Manager-approved exports to Google Docs (NCRs & executive ROI briefs), Google Sheets savings ledgers, Slack alerts (`#plant-ops`), and optional ERP credit/rebill webhooks.
+- **Customer IT Effort:** **2–4 hours**.
+- **Customer Reassurance:** *"Actions only fire after an authorized manager reviews the grounded evidence packet and clicks Approve."*
 
 ---
 
-## 5. Industry Software & ERP Compatibility Matrix
+## 5. Food Manufacturing Software & ERP Compatibility Matrix
 
-Faktry AI includes pre-configured schema mappings for the most widely deployed operational and accounting platforms in the industrial services and logistics sectors:
+Faktry AI aligns out of the box with the systems commercial bakeries and food producers already run:
 
 | System Category | Vendor / Product | How Faktry AI Connects | Data Extracted |
 | :--- | :--- | :--- | :--- |
-| **Specialized Waste ERP** | **Soft-Pak** | Read-only SQL replica or nightly export | Work orders, scale dumps, AR invoice lines |
-| **Landfill & Scale Software** | **WasteWorks** | Direct ODBC / SQL connector or CSV drop | Gross/tare weights, scale tickets, tipping fees |
-| **Hauler Operations** | **AMCS / Tower** | Standard reporting export or read replica | Route schedules, container pulls, customer rates |
-| **Ready-Mix & Bulk** | **TRUX** | Read-only database query or CSV upload | Dispatch logs, hauling tickets, unit rates |
-| **Accounting & Billing** | **QuickBooks Online / Desktop** | Direct Intuit API or standard CSV journal export | Customer invoices, line items, payment terms |
-| **Mid-Market ERP** | **Sage Intacct / NetSuite** | Standard REST API or automated SFTP drop | General ledger lines, billing schedules, credit memos |
-| **Fleet & Telematics** | **Samsara / Geotab** | Telematics webhook or driver log export | Time-on-site logs, geofence arrivals, missed stops |
+| **Manufacturing Inventory** | **Fishbowl** | Read-only SQL/ODBC or CSV export | Ingredient BOMs, PO receipts, lot numbers, work orders |
+| **Mid-Market Cloud ERP** | **NetSuite / SAP Business One** | Read-only export, REST sync, or CSV drop | Contract PO tiers, vendor bills, credit memos, batch runs |
+| **Accounting & Billing** | **QuickBooks Online / Desktop / Sage** | CSV journal export or read-only sync | Supplier AP invoices, wholesale customer AR invoices, terms |
+| **Process Food ERP** | **Infor Food & Beverage** | Standard report export or SQL replica | Kettle/oven batch yields, ingredient consumption, lot trace |
+| **Retail & Grocery Orders** | **EDI / SPS Commerce** | Remittance & ASN CSV export | Grocery deductions, short-ship claims, promotional allowances |
+| **Plant Spreadsheets & QA** | **Google Sheets / Excel / Google Docs** | Native App Connector & CSV upload | Dock receiving scale logs, sanitation swabs, NCR & ROI briefs |
+| **Team Notifications** | **Slack** | HTTPS Webhook (with SSRF protection) | High-dollar price creep & manager approval escalations |
 
 ---
 
 ## 6. Data Ingestion & Schema Alignment Specifications
 
-### How We Handle "Dirty" Customer Data
-Industrial companies often struggle with inconsistent data across facilities. Faktry AI utilizes an **Intelligent Synonym Engine** that automatically maps raw customer column names to canonical template fields:
+### How We Handle Inconsistent Plant Spreadsheets
+Multi-line bakeries and food plants often use different column names across receiving docks, Excel batch sheets, and ERP exports. Faktry AI maps incoming headers automatically to canonical fields:
 
-| Canonical Faktry AI Field | Accepted Synonyms in Customer Reports | Status |
+| Canonical Faktry AI Field | Accepted Synonyms in Plant Reports | Status |
 | :--- | :--- | :--- |
-| `external_reference` | `ticket_number`, `ticket_no`, `tkt_id`, `invoice_no`, `inv_num`, `scale_ticket`, `manifest_no`, `dispatch_id`, `bol_number` | **Required** |
-| `customer_reference` | `customer_name`, `customer`, `account_name`, `client`, `account_no`, `client_id`, `shipper`, `consignee` | **Required** |
-| `service_date` | `date`, `job_date`, `ticket_date`, `pickup_date`, `delivery_date`, `scale_date`, `ship_date` | **Required** |
-| `amount` | `total`, `line_total`, `total_amount`, `extended_price`, `charge`, `net_amount`, `freight_total` | **Required (or Qty × Rate)** |
-| `quantity` | `qty`, `tons`, `weight_tons`, `net_weight_tons`, `yards`, `gallons`, `pulls`, `hours`, `pallets`, `loads` | Optional |
-| `rate` | `unit_price`, `price_per_ton`, `price`, `haul_rate`, `hourly_rate`, `fuel_surcharge_rate` | Optional |
-| `unit` | `uom`, `unit_of_measure`, `measurement`, `metric` | Optional |
-| `status` | `job_status`, `ticket_status`, `dispatch_status`, `delivery_status`, `state` | Optional |
-
-### Interactive Column Matcher
-If a customer uses a proprietary or unconventional column header, the built-in **Template Conformance Validator** flags the unassigned column and provides a simple dropdown allowing the user to map it in under 10 seconds.
+| `external_reference` | `ticket_number`, `po_number`, `invoice_number`, `invoice_no`, `scale_ticket`, `receiving_slip`, `lot_id`, `reference` | **Required** |
+| `customer_reference` | `customer_name`, `supplier_name`, `vendor`, `account_name`, `client_name`, `customer` | **Required** |
+| `service_date` | `service_date`, `date`, `delivery_date`, `receiving_date`, `invoice_date`, `scale_date` | **Required** |
+| `amount` | `amount`, `total`, `line_total`, `total_amount`, `extended_price`, `net_amount` | **Required (or Qty × Rate)** |
+| `quantity` | `quantity`, `qty`, `weight`, `lbs`, `kg`, `tons`, `units`, `batches`, `cases` | Optional |
+| `rate` | `rate`, `unit_price`, `unit_rate`, `price` | Optional |
+| `unit` | `unit`, `uom`, `unit_of_measure`, `measurement` | Optional |
+| `status` | `status`, `ticket_status`, `state` | Optional |
 
 ---
 
-## 7. Enterprise Security & Governance Guarantees
+## 7. Enterprise Security, CFIA SFCR & HACCP Governance Guarantees
 
-| Security Domain | Operational Guarantee |
+| Security & Compliance Domain | Operational Guarantee |
 | :--- | :--- |
-| **Multi-Tenant Isolation** | Strict isolation enforced at the application and database query levels (`X-Tenant-ID` header and database foreign key constraints). Zero cross-tenant data leakage. |
-| **Read-Only Ingestion** | Database connections require only `SELECT` privileges on relevant operational views. |
-| **No Global Model Training** | Customer proprietary contract pricing, customer lists, and financial figures are never used to train public or shared AI models. |
-| **Deterministic Evidence Trail** | Every flagged exception generates an immutable audit log citing the exact primary documents (e.g., Ticket #TKT-4401 vs. Invoice #INV-9021). |
-| **Role-Based Access Control** | Distinct roles for Dispatchers, Billing Clerks, Operations Managers, and System Admins. |
+| **Multi-Tenant Isolation** | Strict isolation enforced at API and SQL query layers (`organization_id` bound server-side and `X-Tenant-ID` scoping). Zero cross-tenant leakage. |
+| **Fail-Closed SDK Policies** | Google Antigravity SDK agents run with `policy.deny_all()`, explicit read-only tool allowlists, and disabled filesystem/shell builtins. |
+| **SSRF & Secret Masking** | Google Docs/Sheets connectors allow only `https://docs.google.com/...`; Slack webhooks reject private/loopback/metadata IPs; tokens are masked (`••••XXXX`). |
+| **No Global Model Training** | Proprietary bakery recipes, supplier pricing tiers, and customer lists are never used to train public or shared AI models. |
+| **SFCR / HACCP / CFIA Audit Trail** | Every flagged variance and approval creates an immutable `audit_events` entry citing exact primary documents (e.g., `PO-4401`, `RCV-8812`, `INV-9021`). |
+| **Role-Based Access Control** | Distinct permissions for System Admins, Plant Operations Managers, and QA / Finance Reviewers. |
 
 ---
 
 ## 8. Word-for-Word Objection Handling Scripts
 
-### Objection 1: "Our IT team has a 6-month backlog and won't approve a new software project."
+### Objection 1: "Our IT team has a 6-month backlog and can't support a new ERP project."
 > **The Script:**
-> *"That is exactly why we built Faktry AI to start without IT. You don't need an API integration or server installation to see value. Your billing team can download our pre-formatted template or drop last week's CSV export right into the browser. We prove ROI and find leaked revenue on Day 1 before we ever ask your IT department for a single minute of their time."*
+> *"That is why Faktry AI starts with zero IT involvement. Export 30 days of Fishbowl, NetSuite, or QuickBooks CSVs—or point a read-only Google Sheet at our connector—and we surface ingredient price creep, receiving shortfalls, and unbilled batches on Day 1."*
 
-### Objection 2: "Our data is too messy. Different branches use different spreadsheets and naming conventions."
+### Objection 2: "Our receiving dock uses Excel, our finance team uses QuickBooks, and our QA binder is separate."
 > **The Script:**
-> *"Messy data is normal in industrial operations—it's the exact reason billing errors slip through in the first place. Our system has built-in fuzzy column matching. Whether Yard A calls it `scale_no` and Yard B calls it `ticket_id`, our validator detects and standardizes the columns automatically. You don't have to clean your spreadsheets before uploading."*
+> *"That exact disconnect is where 1% to 4% of food plant margin disappears. Our ingestion engine automatically aligns column names across dock logs, batch yield sheets, and accounting exports without forcing your floor team to change their spreadsheets."*
 
-### Objection 3: "We can't risk an AI hallucinating and sending incorrect bills or credits to our customers."
+### Objection 3: "We cannot risk an AI hallucinating vendor chargebacks or altering financial records."
 > **The Script:**
-> *"Faktry AI never touches customer billing directly. All math is deterministic—calculated by exact formulas, not generative text. The AI is used strictly as a digital paralegal that compares the two documents side-by-side and summarizes the evidence. Most importantly, nothing ever changes in your billing system until an authorized operations manager reviews the proof and clicks 'Approve'."*
+> *"Faktry AI never writes to your accounting system autonomously, and all dollar math is computed deterministically in Python—never guessed by an LLM. The Antigravity Swarm gathers the PO, receiving slip, and invoice side-by-side and pauses at a human approval gate before any credit memo or NCR is sent."*
 
-### Objection 4: "We already have an ERP (Soft-Pak / WasteWorks / NetSuite / SAP). Why do we need this?"
+### Objection 4: "We already run Fishbowl / NetSuite / SAP Business One. Why add Faktry AI?"
 > **The Script:**
-> *"Your ERP is an excellent system of record, but it is not an exception auditor. ERPs record what you enter; they do not cross-examine driver tickets against scale tare weights and invoice lines to detect when a dispatcher keyed 8.5 tons as 11.25 tons. We don't replace your ERP—we protect it from bad data and revenue leakage."*
+> *"Your ERP is your system of record, not a continuous cross-document auditor. ERPs record what gets keyed in—they don't automatically cross-examine a vendor's liquid egg invoice against dock scale weights, recipe yield tolerances, and CFIA lot COAs to catch quiet overcharges before AP pays them."*
 
 ---
 
-## 9. The 14-Day "Leakage Audit" Pilot Framework
-
-When closing prospects, propose a structured 14-day risk-free pilot:
+## 9. The 14-Day "Margin & Compliance Audit" Pilot Framework
 
 ```mermaid
 timeline
-    title 14-Day "Leakage Audit" Proof of Concept
-    Day 1 : Kickoff Call (30 min) : Export last 30-60 days of tickets & invoices (CSV or PDF).
-    Day 2 - 3 : Historical Audit Run : Faktry AI ingests data and runs cross-document exception detection.
-    Day 7 : Mid-Pilot Findings Review : Present executive dashboard showing total dollars at risk and top 5 leakage patterns.
-    Day 8 - 13 : Live Parallel Run : Billing team runs weekly batch through Faktry AI before final billing.
-    Day 14 : Final Executive Decision : Calculate verified recovered dollars vs. annual subscription cost.
+    title 14-Day "Margin & Compliance Audit" Proof of Concept
+    Day 1 : Kickoff (30 min) : Export last 30 days of ingredient POs, receiving dock slips & invoices (CSV, Google Sheets, or PDF).
+    Day 2 - 4 : Historical Audit Run : Faktry AI runs RecipeGuard, CostSentry, LinePulse & SafeBatch across historical batches.
+    Day 7 : Mid-Pilot Findings Review : Review caught price creep, short-ships, unbilled batches & CFIA/HACCP gaps in approval queue.
+    Day 8 - 13 : Live Parallel Run : Finance & QA run weekly batches through Faktry AI prior to AP/AR close.
+    Day 14 : ROI Sign-Off : Compare verified recovered dollars and reclaimed QA/finance hours against subscription cost.
 ```
 
-- **The Closing Hook:** *"Give us 30 days of historical data from one branch. If we don't find at least 3x our annual software fee in unbilled work, pricing mistakes, or double charges, you walk away paying nothing."*
+- **The Closing Hook:** *"Give us 30 days of read-only exports from one bakery or food plant. If we don't uncover at least 3x our annual fee in ingredient overcharges, receiving shortfalls, yield loss, or unbilled orders, you walk away paying nothing."*

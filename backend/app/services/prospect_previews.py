@@ -1,4 +1,4 @@
-"""Stateless + DB-backed interactive Ops Audit Preview builder for manufacturing prospects."""
+"""Stateless + DB-backed interactive Ops Audit Preview builder for food manufacturing prospects."""
 
 from __future__ import annotations
 
@@ -20,55 +20,71 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_SIMULATION_NOTICE = (
     "Interactive Simulation Mode: Scenarios and dollar figures below are illustrative "
-    "benchmarks modeled on your shop's public operational profile. Your 14-day audit uses "
-    "read-only CSV/Google Sheets exports from your own ERP."
+    "food-manufacturing benchmarks (not verified plant metrics). Your 14-day audit uses "
+    "read-only CSV/Google Sheets exports from your own ERP, inventory, or QA logs."
 )
 
 DEFAULT_PILOT_PLAN: list[dict[str, str]] = [
     {
         "phase": "Days 1–3 · Read-Only Sidecar Connect",
         "detail": (
-            "Drop 2 weeks of read-only PO, invoice, receiving/scrap, or work-order CSVs "
-            "(or Google Sheets) into Faktry AI — zero ERP code changes or write permissions."
+            "Drop 2 weeks of read-only ingredient POs, supplier invoices, receiving/shrinkage logs, "
+            "or batch-production CSVs (or Google Sheets) into Faktry AI — zero ERP code changes or write permissions."
         ),
     },
     {
         "phase": "Days 4–9 · Swarm Rule Calibration",
         "detail": (
-            "BOMGuard, CostSentry, LinePulse & QualityShield cross-check vendor price creep, "
-            "material/BOM variance, schedule drift, and compliance packet gaps."
+            "RecipeGuard, CostSentry, LinePulse & SafeBatch cross-check ingredient price creep, "
+            "receiving shortfalls, recipe yield loss, allergen changeover schedules, and HACCP/CFIA traceability gaps."
         ),
     },
     {
         "phase": "Days 10–14 · Verified ROI Briefing",
         "detail": (
-            "Review verified caught dollars ($) and reclaimed engineering/QA hours in a side-by-side "
+            "Review verified caught dollars ($) and reclaimed QA/operations hours in a side-by-side "
             "approval queue and PlantBeacon executive Google Doc before deciding on rollout."
         ),
     },
 ]
 
 _SYSTEM_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
-    ("MIE Trak Pro ERP", ("mie trak", "mie solutions")),
-    ("JETCAM Nesting", ("jetcam",)),
-    ("SYSCON PlantStar MES", ("plantstar", "syscon")),
-    ("COAST CMMS", ("coast systems", "cmms")),
-    ("DelmiaWorks (IQMS)", ("delmiaworks", "iqms")),
-    ("EDI & Barcode Traceability", ("edi", "barcod")),
-    ("ERP / MRP & Quoting Sheets", ("erp", "quoting", "estimat", "spreadsheet", "excel")),
+    ("Fishbowl", (r"\bfishbowl\b",)),
+    ("NetSuite", (r"\bnetsuite\b",)),
+    ("QuickBooks", (r"\bquickbooks\b", r"\bqbo\b")),
+    ("SAP Business One", (r"\bsap\s+business\s+one\b", r"\bsap\s+b1\b", r"\bsap\b")),
+    ("Sage", (r"\bsage\b",)),
+    ("Infor Food & Beverage", (r"\binfor\b",)),
+    ("EDI", (r"\bedi\b", r"\bsps\s+commerce\b")),
+    (
+        "Barcode & Lot Traceability",
+        (r"\bbarcod\w*", r"\blot[\s-]trace\w*", r"\btraceability\b", r"\brfid\b"),
+    ),
+    (
+        "Excel & Batch Spreadsheets",
+        (r"\bexcel\b", r"\bspreadsheets?\b", r"\bgoogle\s+sheets?\b", r"\bcsv\b", r"\berp\b", r"\bmrp\b"),
+    ),
 ]
 
 _COMPLIANCE_PATTERNS: list[tuple[str, tuple[str, ...]]] = [
-    ("AS9100", ("as9100",)),
-    ("ITAR / CMMC 2.0", ("itar", "cmmc")),
-    ("IATF 16949", ("iatf 16949",)),
-    ("Nadcap (AC7004 / NDT)", ("nadcap",)),
-    ("ISO 9001:2015", ("iso 9001",)),
-    ("ISO 14001", ("iso 14001",)),
-    ("Class 7 Cleanroom", ("cleanroom", "14644")),
-    ("PPAP / FPIR / 8D", ("ppap", "fpir", "8d")),
-    ("CWB Welding", ("cwb",)),
+    ("SQF", (r"\bsqf\b", r"\bsafe\s+quality\s+food\b")),
+    ("BRCGS", (r"\bbrcgs\b", r"\bbrc\b")),
+    ("HACCP", (r"\bhaccp\b",)),
+    (
+        "CFIA SFCR",
+        (r"\bcfia\b", r"\bsfcr\b", r"\bcfa\s+sfcr\b", r"\bsafe\s+food\s+for\s+canadians\b"),
+    ),
+    ("ISO 22000", (r"\biso\s*22000\b", r"\bfssc\s*22000\b")),
+    ("Organic", (r"\borganic\b",)),
+    ("Halal", (r"\bhalal\b",)),
+    ("Kosher", (r"\bkosher\b",)),
+    ("Gluten-Free", (r"\bgluten[\s-]free\b", r"\bgfco\b")),
+    ("Peanut-Free Facility", (r"\bpeanut[\s-]free\b", r"\bnut[\s-]free\b")),
 ]
+
+
+def _matches_any(lower_text: str, patterns: tuple[str, ...]) -> bool:
+    return any(re.search(pattern, lower_text) for pattern in patterns)
 
 
 def normalize_preview_slug(raw_value: str) -> str:
@@ -95,660 +111,513 @@ def normalize_preview_slug(raw_value: str) -> str:
 
 
 def detect_erp_and_compliance(text_corpus: str) -> tuple[list[str], list[str]]:
-    """Extract observed ERP/MES software and compliance standards from signal text."""
+    """Extract observed ERP/inventory software and food-safety standards from signal text."""
     lower = (text_corpus or "").lower()
-    systems = [label for label, keys in _SYSTEM_PATTERNS if any(k in lower for k in keys)]
+    systems = [label for label, patterns in _SYSTEM_PATTERNS if _matches_any(lower, patterns)]
     if not systems:
-        systems = ["Existing Plant ERP / MRP", "Shop-Floor Logs & Spreadsheets"]
-    certs = [label for label, keys in _COMPLIANCE_PATTERNS if any(k in lower for k in keys)]
+        systems = ["Existing Bakery / Plant ERP", "Production & Receiving Spreadsheets"]
+    certs = [label for label, patterns in _COMPLIANCE_PATTERNS if _matches_any(lower, patterns)]
     return systems[:5], certs[:5]
 
 
 _SEEDED_RAW: dict[str, dict] = {
-    "macfab": {
-        "slug": "macfab",
-        "domain": "macfab.ca",
-        "company_name": "Macfab Manufacturing Inc.",
-        "subsector": "Precision CNC Machining & Cleanroom Assembly",
-        "location": "Mississauga, ON",
-        "erp_stack": ["Plant ERP / Quoting", "VMI & Outside-Process Logs", "CMM & Cleanroom QA Logs"],
-        "compliance_tags": ["AS9100", "ISO 9001:2015", "ISO 14644-1 Class 7 Cleanroom"],
+    "niche-bakeries": {
+        "slug": "niche-bakeries",
+        "domain": "niche-bakeries.ca",
+        "company_name": "Niche Bakeries Corp.",
+        "subsector": "Wholesale & Commercial Bakery (Cafes & Grocers)",
+        "location": "Toronto / GTA, ON",
+        "erp_stack": [
+            "Accounting / ERP (QuickBooks, Sage, or NetSuite — to verify)",
+            "Excel Batch & Recipe Spreadsheets",
+            "Receiving Dock & Wholesale Order Logs",
+        ],
+        "compliance_tags": ["CFIA SFCR", "HACCP", "Allergen Control (to verify)"],
         "executive_hook": (
-            "Cut quoting-to-cleanroom bottlenecks across 53+ CNC centers without disrupting existing ERP workflows."
+            "Illustrative wholesale-bakery sidecar preview: catch flour, butter & egg price creep, "
+            "receiving shortfalls, recipe yield loss, and CFIA recall-packet gaps using read-only exports."
         ),
         "observed_signals": [
-            "42,000+ sq. ft. Mississauga facility running 53+ CNC mills/lathes within Ben Machine Products group",
-            "End-to-end scope spans machining, Class 7 cleanroom assembly, helium leak testing, VMI & external plating",
-            "6–8 week standard turnaround pressure plus active hiring for Estimators and Afternoon/Weekend QA Inspectors",
+            "Toronto / GTA wholesale and commercial bakery supplying cafes and grocers (to verify on discovery)",
+            "High-turnover flour, butter, egg, dairy, and packaging purchasing across multi-SKU daily bake schedules (to verify on discovery)",
+            "Typical bakery workflows bridge accounting/ERP exports, Excel production sheets, and manual lot/allergen binders (to verify on discovery)",
         ],
         "top_opportunities": [
-            "Automate AS9100 FAI, helium-leak & back-to-birth cleanroom compliance packets (QualityShield)",
-            "Monitor exotic alloy VMI & subcontracted plating lead-times/POs before stalls hit 4-week targets (BOMGuard)",
-            "Bridge overflow scheduling visibility across 53+ CNC cells & sister Ben Machine sites (LinePulse)",
+            "Catch flour, butter, cream & egg supplier price creep plus unbilled cafe/grocer rush drops before AP/AR close (CostSentry)",
+            "Reconcile dock ingredient weights vs. POs and detect dough/batter recipe yield loss early (RecipeGuard)",
+            "Guard allergen-aware mixer and oven changeover sequences across nut, dairy, egg & gluten runs (LinePulse)",
+            "Compile 1-click HACCP / CFIA SFCR lot-traceability packets and weekly PlantBeacon ROI briefs (SafeBatch & PlantBeacon)",
         ],
         "agent_deployments": [
             {
-                "agent_id": "quality_shield",
-                "agent_name": "QualityShield",
-                "code_name": "QS-04",
-                "focus": "AS9100 Back-to-Birth & Cleanroom QA",
-                "workflow_hook": "Auto-compile CMM logs, material certs, and helium leak/off-gas sign-offs per work order.",
-                "est_hours_saved_month": 46.0,
-            },
-            {
                 "agent_id": "bom_guard",
-                "agent_name": "BOMGuard",
+                "agent_name": "RecipeGuard",
                 "code_name": "BG-01",
-                "focus": "Outside-Process Plating & Exotic Alloy VMI",
-                "workflow_hook": "Flag late subcontract certs, material lot variances, and VMI min-max drift early.",
-                "est_hours_saved_month": 32.0,
-            },
-            {
-                "agent_id": "line_pulse",
-                "agent_name": "LinePulse",
-                "code_name": "LP-03",
-                "focus": "Multi-Shift CNC & Overflow Sync",
-                "workflow_hook": "Keep day/weekend shift work-order handoffs aligned across 53+ CNC centers.",
+                "focus": "Ingredient Receiving Shortfalls & Recipe Yield Loss",
+                "workflow_hook": "Cross-check dock receiving weights against vendor POs and compare batch dough/batter output vs. standard recipe yields.",
                 "est_hours_saved_month": 28.0,
             },
             {
                 "agent_id": "cost_sentry",
                 "agent_name": "CostSentry",
                 "code_name": "CS-02",
-                "focus": "Subcontract PO & Quote-to-Actual Margin Audit",
-                "workflow_hook": "Catch plating/finishing rate creep and unbilled rush expediting before invoicing.",
-                "est_hours_saved_month": 24.0,
+                "focus": "Flour, Butter & Egg Price Creep + Wholesale Billing Audit",
+                "workflow_hook": "Audit supplier invoices against contracted ingredient price tiers and catch unbilled cafe/grocer rush deliveries.",
+                "est_hours_saved_month": 26.0,
             },
-        ],
-        "simulated_findings": [
-            {
-                "issue_title": "Outside-Process Anodizing Lot Delayed + Rate Variance vs Blanket PO",
-                "agent_name": "CostSentry",
-                "exception_type": "rate_mismatch",
-                "estimated_monthly_impact_usd": 3420.0,
-                "reclaimed_hours_month": 18.0,
-                "source_systems": ["Vendor Blanket PO Export", "AP Invoice PDF"],
-                "summary": "Matched subcontract finishing invoices against contracted tier rates to flag unapproved setup surcharges.",
-            },
-            {
-                "issue_title": "Incomplete Cleanroom Certs Holding Finished CNC Medical Assembly Batch",
-                "agent_name": "QualityShield",
-                "exception_type": "quantity_mismatch",
-                "estimated_monthly_impact_usd": 4800.0,
-                "reclaimed_hours_month": 26.0,
-                "source_systems": ["CMM Inspection CSV", "Cleanroom Lot Log"],
-                "summary": "Pre-assembled complete AS9100 back-to-birth packet and flagged 1 missing mill heat certificate ahead of shipment.",
-            },
-            {
-                "issue_title": "Exotic Titanium Bar Stock Short-Received vs Receiving Scale Log",
-                "agent_name": "BOMGuard",
-                "exception_type": "quantity_mismatch",
-                "estimated_monthly_impact_usd": 2150.0,
-                "reclaimed_hours_month": 14.0,
-                "source_systems": ["Dock Receiving CSV", "ERP PO Receipt"],
-                "summary": "Cross-checked mill packing slip net weight against ERP receipt to catch short-shipped alloy stock.",
-            },
-        ],
-        "est_monthly_savings_usd": 10370.0,
-        "est_monthly_hours_saved": 130.0,
-    },
-    "fourmark": {
-        "slug": "fourmark",
-        "domain": "fourmark.com",
-        "company_name": "Fourmark Manufacturing Inc.",
-        "subsector": "Custom Plastic Injection Molding & Packaging",
-        "location": "Oakville, ON",
-        "erp_stack": ["SYSCON PlantStar MES", "COAST CMMS", "Purchasing & Accounting Sheets"],
-        "compliance_tags": ["ISO Food & Medical Packaging", "Bio-Resin Lot Traceability", "J.I.T. Guarantee"],
-        "executive_hook": (
-            "Bridge SYSCON PlantStar OEE logs, COAST maintenance events, and J.I.T. purchasing automatically—zero manual re-keying."
-        ),
-        "observed_signals": [
-            "High-automation Oakville plant running robotics, in-mold labeling (IML), vision inspection, and Spoon-In-Lid lines",
-            "Runs SYSCON PlantStar MES and COAST CMMS alongside a lean cross-functional operations & supply-chain team",
-            "Tight On-Time Just-In-Time (J.I.T.) delivery guarantee across bio-resin and food/medical runs",
-        ],
-        "top_opportunities": [
-            "Sync PlantStar press OEE & COAST CMMS downtime directly with J.I.T. delivery & resin reorders (LinePulse)",
-            "Reconcile bio-resin & IML film consumption vs. BOM targets to catch scrap & lot variances (BOMGuard)",
-            "Audit supplier resin pricing & rush freight surcharges across food/pharma orders (CostSentry)",
-        ],
-        "agent_deployments": [
             {
                 "agent_id": "line_pulse",
                 "agent_name": "LinePulse",
                 "code_name": "LP-03",
-                "focus": "PlantStar MES ↔ COAST CMMS ↔ J.I.T. Schedule",
-                "workflow_hook": "Surface press downtime & vision reject spikes before J.I.T. promises slip.",
-                "est_hours_saved_month": 38.0,
-            },
-            {
-                "agent_id": "bom_guard",
-                "agent_name": "BOMGuard",
-                "code_name": "BG-01",
-                "focus": "Bio-Resin & IML Film Consumption",
-                "workflow_hook": "Compare PlantStar shot counts + lot scales vs. ERP BOM resin allocations.",
-                "est_hours_saved_month": 30.0,
-            },
-            {
-                "agent_id": "quality_shield",
-                "agent_name": "QualityShield",
-                "code_name": "QS-04",
-                "focus": "Food/Pharma Traceability & Vision Audit Packets",
-                "workflow_hook": "Bundle bio-resin lot certs + vision reject logs cleanly for QA audits.",
+                "focus": "Oven Schedule Sync & Allergen-Aware Changeover Guardrails",
+                "workflow_hook": "Keep mixer, proofer, and oven runs synced across shifts and flag high-risk allergen washdown conflicts.",
                 "est_hours_saved_month": 22.0,
             },
             {
-                "agent_id": "cost_sentry",
-                "agent_name": "CostSentry",
-                "code_name": "CS-02",
-                "focus": "Resin Supplier PO 3-Way Match",
-                "workflow_hook": "Catch resin surcharge creep and mold-maintenance billing variances.",
-                "est_hours_saved_month": 20.0,
+                "agent_id": "quality_shield",
+                "agent_name": "SafeBatch",
+                "code_name": "QS-04",
+                "focus": "HACCP / CFIA SFCR Lot-Traceability & Recall-Readiness Packets",
+                "workflow_hook": "Link incoming ingredient lot codes, supplier COAs, and bake-batch sheets into instant CFIA mock-recall binders.",
+                "est_hours_saved_month": 24.0,
+            },
+            {
+                "agent_id": "plant_beacon",
+                "agent_name": "PlantBeacon",
+                "code_name": "PB-05",
+                "focus": "Weekly Bakery Margin Recovery & Ops ROI Briefing",
+                "workflow_hook": "Roll up ingredient cost savings, batch yield trends, and reclaimed QA hours into a weekly Google Docs & Sheets brief.",
+                "est_hours_saved_month": 14.0,
             },
         ],
         "simulated_findings": [
             {
-                "issue_title": "IML Bio-Resin Lot Consumption +7.8% Above Mold BOM Standard",
-                "agent_name": "BOMGuard",
-                "exception_type": "quantity_mismatch",
-                "estimated_monthly_impact_usd": 3890.0,
-                "reclaimed_hours_month": 16.0,
-                "source_systems": ["SYSCON PlantStar Shot Log", "Resin Silo / Lot Sheet"],
-                "summary": "Detected recurring purge & startup scrap drift on Press #14 ahead of weekly purchasing reconciliation.",
-            },
-            {
-                "issue_title": "Scheduled Preventive Mold Maintenance Overlapping J.I.T. Customer Release",
-                "agent_name": "LinePulse",
-                "exception_type": "dispatch_discrepancy",
-                "estimated_monthly_impact_usd": 2900.0,
-                "reclaimed_hours_month": 22.0,
-                "source_systems": ["COAST CMMS Export", "J.I.T. Dispatch Schedule"],
-                "summary": "Flagged mold tooling PM conflict 48 hours prior so scheduling shifted work order to alternate press.",
-            },
-            {
-                "issue_title": "Supplier Additive Invoice Billed Above Contracted Tier Rate",
+                "issue_title": "Illustrative: Unsalted Butter & Liquid Egg Invoice Billed Above Contracted Tier Rate",
                 "agent_name": "CostSentry",
                 "exception_type": "rate_mismatch",
-                "estimated_monthly_impact_usd": 1740.0,
+                "estimated_monthly_impact_usd": 2640.0,
+                "reclaimed_hours_month": 14.0,
+                "source_systems": ["Ingredient Blanket PO Sheet", "Supplier AP Invoice Export"],
+                "summary": "Illustrative bakery benchmark: catches unapproved dairy and egg unit-price creep before weekly AP release.",
+            },
+            {
+                "issue_title": "Illustrative: Bulk Bread Flour Short-Received vs. Scale Slip + Dough Yield Variance",
+                "agent_name": "RecipeGuard",
+                "exception_type": "quantity_mismatch",
+                "estimated_monthly_impact_usd": 2180.0,
+                "reclaimed_hours_month": 16.0,
+                "source_systems": ["Dock Receiving Scale CSV", "Excel Batch Yield Sheet"],
+                "summary": "Illustrative bakery benchmark: flags short-weighed flour sacks at dock receiving and highlights elevated lamination trim loss.",
+            },
+            {
+                "issue_title": "Illustrative: Allergen Washdown Gap Flagged Between Almond Pastry & Nut-Free Cafe Loaf Run",
+                "agent_name": "LinePulse",
+                "exception_type": "dispatch_discrepancy",
+                "estimated_monthly_impact_usd": 1850.0,
                 "reclaimed_hours_month": 12.0,
-                "source_systems": ["Vendor PO Log", "Accounts Payable Export"],
-                "summary": "Caught unapproved resin colorant unit-price bump before monthly AP settlement.",
+                "source_systems": ["Bakery Bake Schedule", "Sanitation Changeover Log"],
+                "summary": "Illustrative bakery benchmark: flags schedule swaps when a tree-nut batch precedes a nut-free SKU without sanitation sign-off.",
+            },
+            {
+                "issue_title": "Illustrative: Missing Ingredient COA Link Holding CFIA SFCR Mock-Recall Packet",
+                "agent_name": "SafeBatch",
+                "exception_type": "quantity_mismatch",
+                "estimated_monthly_impact_usd": 1420.0,
+                "reclaimed_hours_month": 18.0,
+                "source_systems": ["Supplier Lot COA Archive", "Wholesale Pallet Delivery Log"],
+                "summary": "Illustrative bakery benchmark: pre-builds backward/forward lot trace across flour, dairy, and wholesale cafe deliveries.",
             },
         ],
-        "est_monthly_savings_usd": 8530.0,
-        "est_monthly_hours_saved": 110.0,
+        "est_monthly_savings_usd": 8090.0,
+        "est_monthly_hours_saved": 114.0,
     },
-    "bmpmetals": {
-        "slug": "bmpmetals",
-        "domain": "bmpmetals.com",
-        "company_name": "BMP Metals Inc.",
-        "subsector": "Custom Precision Sheet Metal Fabrication",
-        "location": "Brampton, ON",
-        "erp_stack": ["MIE Trak Pro ERP", "JETCAM Expert Nesting", "Bempro Intercompany Orders"],
-        "compliance_tags": ["ISO 9001:2015", "CWB Certified Welding"],
+    "humbervalleyfoods": {
+        "slug": "humbervalleyfoods",
+        "domain": "humbervalleyfoods.ca",
+        "company_name": "Humber Valley Frozen Dough & Bakery Co. (Illustrative)",
+        "subsector": "Commercial Frozen Dough, Par-Baked Breads & Foodservice Pastry",
+        "location": "Mississauga, ON (GTA)",
+        "erp_stack": ["Fishbowl", "QuickBooks", "EDI", "Barcode & Lot Traceability"],
+        "compliance_tags": ["SQF", "HACCP", "CFIA SFCR", "Kosher"],
         "executive_hook": (
-            "Extend MIE Trak Pro + JETCAM with automated downstream WIP & cost-leak checks across Bempro Global Group."
+            "Connect Fishbowl, QuickBooks, and grocery EDI exports through a read-only sidecar to stop "
+            "dough yield shrink, cold-chain receiving shortfalls, and SQF audit scrambling."
         ),
         "observed_signals": [
-            "160,000 sq. ft. two-building Brampton campus operating within Bempro Global Group (CableTalk, ClimateWorx)",
-            "Runs MIE Trak Pro ERP (with Engineering Change Requests) integrated with JETCAM Expert nesting",
-            "Vertically integrated through laser, forming, CWB welding, CNC, wet/powder paint & electromechanical assembly",
+            "Illustrative GTA commercial frozen-dough plant supplying regional grocers and QSR chains (illustrative benchmark — to verify on discovery)",
+            "Modeled on Fishbowl inventory, QuickBooks accounting, grocery EDI portals, and barcoded freezer pallet tracking",
+            "Operates under SQF, HACCP, CFIA SFCR, and Kosher supervision across high-speed sheeting and spiral-freezer lines",
         ],
         "top_opportunities": [
-            "Spot downstream bottlenecks & ECR router drift past laser/JETCAM across welding, paint & assembly (LinePulse)",
-            "Audit MIE Trak Pro intercompany kitting, sheet remnant allocation & hardware BOMs (BOMGuard)",
-            "Catch supplier finishing/coatings PO creep & unbilled ECR rush charges cleanly (CostSentry)",
+            "Eliminate flour-silo & shortening recipe yield loss between Fishbowl BOMs and mixer batch logs (RecipeGuard)",
+            "Catch grocery EDI short-ship deductions, cold-storage fuel surcharges & duplicate freight invoices (CostSentry)",
+            "Sync proof-box, spiral-freezer & Kosher parve/dairy changeover windows across shifts (LinePulse)",
+            "Automate SQF & CFIA SFCR lot-traceability packets and PlantBeacon Friday plant margin reports (SafeBatch & PlantBeacon)",
         ],
         "agent_deployments": [
             {
-                "agent_id": "line_pulse",
-                "agent_name": "LinePulse",
-                "code_name": "LP-03",
-                "focus": "MIE Trak Pro ↔ Welding, Paint & Assembly WIP",
-                "workflow_hook": "Flag stalled low-volume custom jobs between JETCAM laser nests and downstream cells.",
-                "est_hours_saved_month": 42.0,
-            },
-            {
-                "agent_id": "cost_sentry",
-                "agent_name": "CostSentry",
-                "code_name": "CS-02",
-                "focus": "MIE Trak Pro 3-Way PO & ECR Cost Capture",
-                "workflow_hook": "Ensure Engineering Change Request revisions flow into vendor PO checks & customer billing.",
+                "agent_id": "bom_guard",
+                "agent_name": "RecipeGuard",
+                "code_name": "BG-01",
+                "focus": "Fishbowl BOM Yield & Cold-Dock Receiving Audit",
+                "workflow_hook": "Compare bulk flour, butter & yeast dock weights against Fishbowl POs and freezer line batch yields.",
                 "est_hours_saved_month": 34.0,
             },
             {
-                "agent_id": "bom_guard",
-                "agent_name": "BOMGuard",
-                "code_name": "BG-01",
-                "focus": "Intercompany Kitting & Sheet/Hardware Variances",
-                "workflow_hook": "Verify CableTalk & ClimateWorx shared material allocations match MIE Trak Pro routers.",
+                "agent_id": "cost_sentry",
+                "agent_name": "CostSentry",
+                "code_name": "CS-02",
+                "focus": "Grocery EDI Deductions & Ingredient Price Creep",
+                "workflow_hook": "Cross-check QuickBooks AP/AR invoices against EDI ASNs and contracted commodity PO tiers.",
                 "est_hours_saved_month": 30.0,
             },
             {
+                "agent_id": "line_pulse",
+                "agent_name": "LinePulse",
+                "code_name": "LP-03",
+                "focus": "Spiral-Freezer & Kosher / Allergen Line Sequencing",
+                "workflow_hook": "Keep sheeting, proofing, and spiral-freezer schedules synced across shifts with Kosher changeover checks.",
+                "est_hours_saved_month": 24.0,
+            },
+            {
                 "agent_id": "quality_shield",
-                "agent_name": "QualityShield",
+                "agent_name": "SafeBatch",
                 "code_name": "QS-04",
-                "focus": "ISO 9001 & CWB Cert Packet Automation",
-                "workflow_hook": "Link CWB weld certs, paint thickness logs & heat numbers to MIE Trak Pro work orders.",
-                "est_hours_saved_month": 26.0,
+                "focus": "SQF & CFIA SFCR Mock-Recall & Barcoded Lot Packets",
+                "workflow_hook": "Bind barcoded raw-material lot tags, metal-detector CCP checks, and freezer pallet shipping logs in 1 click.",
+                "est_hours_saved_month": 28.0,
+            },
+            {
+                "agent_id": "plant_beacon",
+                "agent_name": "PlantBeacon",
+                "code_name": "PB-05",
+                "focus": "Frozen-Dough Yield & EDI Recovery Scorecards",
+                "workflow_hook": "Publish weekly line-by-line yield variance and recovered EDI chargeback briefs to Google Sheets & Docs.",
+                "est_hours_saved_month": 16.0,
             },
         ],
         "simulated_findings": [
             {
-                "issue_title": "MIE Trak Pro ECR Revision Left Out of Downstream Powder-Coat Vendor PO",
-                "agent_name": "CostSentry",
-                "exception_type": "unbilled_job",
-                "estimated_monthly_impact_usd": 4120.0,
-                "reclaimed_hours_month": 20.0,
-                "source_systems": ["MIE Trak Pro ECR Export", "Subcontract PO Sheet"],
-                "summary": "Caught revision-C bracket masking changes performed on the floor that missed customer quote adjustment.",
-            },
-            {
-                "issue_title": "JETCAM Laser Nest Completed, Work Order Stalled 4 Days Before CWB Weld Bay",
-                "agent_name": "LinePulse",
-                "exception_type": "dispatch_discrepancy",
-                "estimated_monthly_impact_usd": 3100.0,
-                "reclaimed_hours_month": 24.0,
-                "source_systems": ["JETCAM Completion Log", "MIE Trak Pro Workcenters"],
-                "summary": "Flagged intercompany enclosure subassembly sitting unlogged between Forming Bay 2 and CWB Weld.",
-            },
-            {
-                "issue_title": "Stainless Coil Weight Variance vs Receiving Dock Scale on Mill PO #4418",
-                "agent_name": "BOMGuard",
+                "issue_title": "Frozen Butter Block Receiving Weight -4.2% Short vs. Fishbowl PO Receipt",
+                "agent_name": "RecipeGuard",
                 "exception_type": "quantity_mismatch",
-                "estimated_monthly_impact_usd": 2480.0,
+                "estimated_monthly_impact_usd": 3120.0,
                 "reclaimed_hours_month": 16.0,
-                "source_systems": ["Receiving Scale CSV", "MIE Trak Pro PO Receipt"],
-                "summary": "Identified 4.6% net gauge-weight shortage against mill invoice before AP release.",
-            },
-        ],
-        "est_monthly_savings_usd": 9700.0,
-        "est_monthly_hours_saved": 132.0,
-    },
-    "brannonsteel": {
-        "slug": "brannonsteel",
-        "domain": "brannonsteel.com",
-        "company_name": "Brannon Steel",
-        "subsector": "Metal Fabrication & Custom Steel Parts Manufacturing",
-        "location": "Brampton, ON",
-        "erp_stack": ["Integrated Steel ERP + EDI", "Barcoded Heat-Lot Tracking", "20 kW Laser & Plasma Cell Logs"],
-        "compliance_tags": ["ISO 9001", "ISO 14001", "PPAP / FPIR / 8D", "KanBan / JIT"],
-        "executive_hook": (
-            "Unify 24/5 multi-plant steel scheduling, direct-mill PO audits, and PPAP/8D packets across 3 Brampton sites."
-        ),
-        "observed_signals": [
-            "200,000+ sq. ft. across 3 Brampton plants running 24/5 shifts with 6 fiber lasers (including 20 kW Bystronic) & plasma beveling",
-            "Recent $2.55M equipment expansion + FedDev Ontario investment scaling cutting & forming capacity",
-            "Heavy OEM KanBan/JIT commitments using direct mill buying, EDI releases, barcoding, and PPAP/FPIR/8D quality",
-        ],
-        "top_opportunities": [
-            "Reconcile direct-mill plate POs, barcoded heat remnants & cutting nests without stockout surprises (BOMGuard)",
-            "Catch mill surcharge drift, duplicate freight bills & EDI release discrepancies automatically (CostSentry)",
-            "Automate day-to-night shift handoff alerts across 3 Brampton sites for JIT/KanBan orders (LinePulse)",
-        ],
-        "agent_deployments": [
-            {
-                "agent_id": "cost_sentry",
-                "agent_name": "CostSentry",
-                "code_name": "CS-02",
-                "focus": "Direct-Mill POs & Freight Surcharge Audits",
-                "workflow_hook": "Verify mill plate invoices, alloy surcharges & EDI releases match contracted price books.",
-                "est_hours_saved_month": 38.0,
+                "source_systems": ["Cold-Dock Scale Log", "Fishbowl PO Receipt"],
+                "summary": "Flagged recurring tare-weight variance on imported frozen butter cartons ahead of AP payment release.",
             },
             {
-                "agent_id": "bom_guard",
-                "agent_name": "BOMGuard",
-                "code_name": "BG-01",
-                "focus": "Barcoded Heat-Lot & Plate Remnant Traceability",
-                "workflow_hook": "Track mill weight slips against barcoded plate remnants across all 3 sites.",
-                "est_hours_saved_month": 36.0,
-            },
-            {
-                "agent_id": "line_pulse",
-                "agent_name": "LinePulse",
-                "code_name": "LP-03",
-                "focus": "24/5 Multi-Plant Laser/Plasma/Roll Handoffs",
-                "workflow_hook": "Keep afternoon & night shift operators aligned on KanBan/JIT priorities.",
-                "est_hours_saved_month": 32.0,
-            },
-            {
-                "agent_id": "quality_shield",
-                "agent_name": "QualityShield",
-                "code_name": "QS-04",
-                "focus": "Automated PPAP / FPIR / 8D Quality Packages",
-                "workflow_hook": "Assemble mill heat certs + barcoded inspection logs into OEM-ready PPAP folders.",
-                "est_hours_saved_month": 28.0,
-            },
-        ],
-        "simulated_findings": [
-            {
-                "issue_title": "Direct-Mill Plate Invoice Alloy Surcharge Exceeds Quarterly Contract Cap",
-                "agent_name": "CostSentry",
-                "exception_type": "rate_mismatch",
-                "estimated_monthly_impact_usd": 5640.0,
-                "reclaimed_hours_month": 22.0,
-                "source_systems": ["Direct Mill Contract Rate Sheet", "Mill AP Invoice"],
-                "summary": "Flagged 3.4% fuel & scrap surcharge variance across 14 heavy-plate deliveries.",
-            },
-            {
-                "issue_title": "Night-Shift Laser Cell Cut Cancelled KanBan Line Due to Late EDI Sync",
-                "agent_name": "LinePulse",
-                "exception_type": "dispatch_discrepancy",
-                "estimated_monthly_impact_usd": 3250.0,
-                "reclaimed_hours_month": 20.0,
-                "source_systems": ["EDI Customer Release", "Bystronic Cell Schedule"],
-                "summary": "Caught EDI quantity reduction between office close and 11pm shift start before nesting consumed plate.",
-            },
-            {
-                "issue_title": "Missing Mill Heat Cert Link on PPAP Packet for Heavy-Equipment OEM",
-                "agent_name": "QualityShield",
-                "exception_type": "quantity_mismatch",
-                "estimated_monthly_impact_usd": 2100.0,
-                "reclaimed_hours_month": 18.0,
-                "source_systems": ["Barcode Heat-Lot Log", "PPAP Checklist Sheet"],
-                "summary": "Auto-matched mill test report PDF to barcoded skid #BR-9921 before shipping dock release.",
-            },
-        ],
-        "est_monthly_savings_usd": 10990.0,
-        "est_monthly_hours_saved": 134.0,
-    },
-    "dishoncnc": {
-        "slug": "dishoncnc",
-        "domain": "dishoncnc.com",
-        "company_name": "Dishon Limited",
-        "subsector": "Precision CNC Machining & Complex Assemblies",
-        "location": "Vaughan, ON & Orlando, FL",
-        "erp_stack": ["Multi-Site ERP / Work Orders", "CMM Inspection Data", "Tool Crib & Sub-Tier Logs"],
-        "compliance_tags": ["AS9100", "ITAR", "Aerospace & Defense Propulsion"],
-        "executive_hook": (
-            "Free up scarce CNC machinists & QA engineers across 80+ machines and the new 30k sq. ft. Vaughan expansion."
-        ),
-        "observed_signals": [
-            "80+ CNC machines across 3 Vaughan plants + $7.5M FedDev-backed 30,000 sq. ft. aerospace facility + Orlando USA site",
-            "Leadership explicitly noted skilled-trades & CNC programmer/inspector staffing as top scaling constraint",
-            "High-mix aerospace, propulsion, nuclear & sub-sea components requiring strict AS9100 / ITAR FAI packets",
-        ],
-        "top_opportunities": [
-            "Automate AS9100/ITAR FAI packets & CMM data rollups to reclaim Quality Engineer hours (QualityShield)",
-            "Synchronize tool-crib, kitting & cross-site capacity across Vaughan + Orlando (LinePulse)",
-            "Audit multi-tier outside-process invoices & complex assembly job costs automatically (CostSentry)",
-        ],
-        "agent_deployments": [
-            {
-                "agent_id": "quality_shield",
-                "agent_name": "QualityShield",
-                "code_name": "QS-04",
-                "focus": "AS9100 / ITAR FAI & CMM Packet Automation",
-                "workflow_hook": "Convert CMM outputs & lot traceability directly into inspection packets—saving QA hours.",
-                "est_hours_saved_month": 52.0,
-            },
-            {
-                "agent_id": "line_pulse",
-                "agent_name": "LinePulse",
-                "code_name": "LP-03",
-                "focus": "Vaughan + Orlando Multi-Plant & Tool Crib Sync",
-                "workflow_hook": "Eliminate manual cross-site kitting handoffs across 80+ CNC work centers.",
-                "est_hours_saved_month": 40.0,
-            },
-            {
-                "agent_id": "cost_sentry",
-                "agent_name": "CostSentry",
-                "code_name": "CS-02",
-                "focus": "Sub-Tier Machining & NDT Invoice Audits",
-                "workflow_hook": "Catch duplicate outside-processing invoices and unbilled engineering change setups.",
-                "est_hours_saved_month": 28.0,
-            },
-            {
-                "agent_id": "bom_guard",
-                "agent_name": "BOMGuard",
-                "code_name": "BG-01",
-                "focus": "High-Mix Kit Shortage & Tooling Variance",
-                "workflow_hook": "Prevent assembly stalls from missing sub-tier hardware or calibration holds.",
-                "est_hours_saved_month": 26.0,
-            },
-        ],
-        "simulated_findings": [
-            {
-                "issue_title": "Duplicate Outside-Process NDT & Passivation Charge Across Kit Lot #DH-884",
+                "issue_title": "Grocery EDI Promotional Allowance Deducted Twice Against QuickBooks Invoice",
                 "agent_name": "CostSentry",
                 "exception_type": "duplicate_billing",
-                "estimated_monthly_impact_usd": 4450.0,
-                "reclaimed_hours_month": 16.0,
-                "source_systems": ["ERP Subcontract Receipt", "Vendor AP Ledger"],
-                "summary": "Identified same aerospace rocket-propulsion batch billed under two separate packing slip refs.",
+                "estimated_monthly_impact_usd": 2890.0,
+                "reclaimed_hours_month": 14.0,
+                "source_systems": ["EDI Remittance Export", "QuickBooks AR Ledger"],
+                "summary": "Caught duplicate off-invoice promotional deduction across two consecutive par-baked bread shipments.",
             },
             {
-                "issue_title": "First Article Inspection Sign-Offs Scattered Across 3 Spreadsheets in Vaughan",
-                "agent_name": "QualityShield",
+                "issue_title": "SQF & Kosher Lot-Traceability Gap Between Bulk Yeast Lot & Freezer Pallet Tag",
+                "agent_name": "SafeBatch",
                 "exception_type": "quantity_mismatch",
-                "estimated_monthly_impact_usd": 3900.0,
-                "reclaimed_hours_month": 34.0,
-                "source_systems": ["CMM Program Export", "Material Cert Archive"],
-                "summary": "Consolidated aerospace AS9100 FAI package automatically ahead of Orlando final assembly.",
-            },
-            {
-                "issue_title": "Unbilled Setup & Tooling Rework on Rushed Sub-Sea Assembly Engineering Rev",
-                "agent_name": "LinePulse",
-                "exception_type": "unbilled_job",
-                "estimated_monthly_impact_usd": 2950.0,
-                "reclaimed_hours_month": 22.0,
-                "source_systems": ["CNC Run Log", "Customer Change Order"],
-                "summary": "Surfaced 14.5 machine hours on revised tolerance run not yet reflected in billing schedule.",
+                "estimated_monthly_impact_usd": 2140.0,
+                "reclaimed_hours_month": 18.0,
+                "source_systems": ["Barcode Lot Scan CSV", "SQF Batch Log"],
+                "summary": "Auto-linked missing yeast lot code to finished freezer pallet #HV-2209 ahead of mock-recall drill.",
             },
         ],
-        "est_monthly_savings_usd": 11300.0,
-        "est_monthly_hours_saved": 146.0,
+        "est_monthly_savings_usd": 8150.0,
+        "est_monthly_hours_saved": 132.0,
     },
-    "worldtek-ind": {
-        "slug": "worldtek-ind",
-        "domain": "worldtek-ind.com",
-        "company_name": "World Tek Industries",
-        "subsector": "Precision CNC Machining & Metal Fabrication",
-        "location": "Romulus, Michigan",
-        "erp_stack": ["Multi-Shift ERP / Estimating", "CMM Inspection Logs", "Weld & Heat Stress-Relief Logs"],
-        "compliance_tags": ["AS9100 Rev D", "ISO 9001:2015", "ITAR", "CMMC 2.0 Level 2"],
+    "peelsavory": {
+        "slug": "peelsavory",
+        "domain": "peelsavory.ca",
+        "company_name": "Peel Savory Kitchens & Sauces Ltd. (Illustrative)",
+        "subsector": "Kettle Sauces, Prepared Meals & Refrigerated Deli Foods",
+        "location": "Brampton, ON (GTA)",
+        "erp_stack": ["NetSuite", "Infor Food & Beverage", "Excel & Batch Spreadsheets"],
+        "compliance_tags": ["BRCGS", "CFIA SFCR", "Halal", "ISO 22000"],
         "executive_hook": (
-            "Protect 1-business-day quote turnarounds and AS9100/CMMC compliance packets across multi-shift Romulus cells."
+            "Bridge NetSuite POs, kettle batch sheets, and BRCGS/CFIA compliance records automatically—"
+            "catching dairy/spice price creep and Halal/allergen changeover conflicts."
         ),
         "observed_signals": [
-            "105,000 sq. ft. Romulus facility combining CNC machining, certified welding, stress relief, forming & painting",
-            "Holds AS9100 Rev D, ISO 9001:2015, ITAR, and CMMC 2.0 Level 2 compliance across defense & aerospace",
-            "Commits to ~1-business-day quote turnarounds while hiring across 1st/2nd shifts, CMM & Account Managers",
+            "Illustrative Brampton prepared-foods & kettle-sauce producer serving GTA grocers and hospitality buyers (illustrative benchmark)",
+            "Modeled on NetSuite / Infor Food & Beverage ERP workflows paired with Excel kettle yield and cooler-staging sheets",
+            "Strict BRCGS, CFIA SFCR, Halal, and ISO 22000 traceability across dairy, soy, sesame, and wheat allergens",
         ],
         "top_opportunities": [
-            "Auto-build AS9100/ITAR/CMMC cert & stress-relief weld packets directly from shop logs (QualityShield)",
-            "Sync multi-shift CNC, weld, forming, paint & CMM queues to prevent late handoffs (LinePulse)",
-            "Audit quote-vs-actual cycle cost & vendor finishing invoices across 1st/2nd shifts (CostSentry)",
+            "Audit cream, cheese, oil & packaging invoice price drift against contracted NetSuite POs (CostSentry)",
+            "Detect kettle cooking shrink, over-portioning & bulk liquid receiving variances vs. recipe standards (RecipeGuard)",
+            "Prevent Halal and dairy/sesame allergen changeover conflicts on shared cook-chill lines (LinePulse)",
+            "Build 1-click BRCGS / CFIA SFCR mock-recall dossiers and PlantBeacon gross-margin briefings (SafeBatch & PlantBeacon)",
         ],
         "agent_deployments": [
             {
-                "agent_id": "quality_shield",
-                "agent_name": "QualityShield",
-                "code_name": "QS-04",
-                "focus": "AS9100 / ITAR / CMMC Shipment Cert Packets",
-                "workflow_hook": "Compile weld logs, furnace stress-relief charts & CMM reports per shipment automatically.",
-                "est_hours_saved_month": 44.0,
+                "agent_id": "cost_sentry",
+                "agent_name": "CostSentry",
+                "code_name": "CS-02",
+                "focus": "NetSuite 3-Way Ingredient & Packaging Invoice Audit",
+                "workflow_hook": "Catch cream, cheese, spice, and pouch-film price creep plus unbilled deli seasonal runs.",
+                "est_hours_saved_month": 32.0,
+            },
+            {
+                "agent_id": "bom_guard",
+                "agent_name": "RecipeGuard",
+                "code_name": "BG-01",
+                "focus": "Kettle Yield Loss & Bulk Liquid Receiving Variances",
+                "workflow_hook": "Cross-check cooking kettle output weights and tank/drum receipts against Infor & Excel batch specs.",
+                "est_hours_saved_month": 28.0,
             },
             {
                 "agent_id": "line_pulse",
                 "agent_name": "LinePulse",
                 "code_name": "LP-03",
-                "focus": "Multi-Shift CNC → Weld → CMM Queue Visibility",
-                "workflow_hook": "Flag stalled cross-department handoffs between 1st and 2nd shift cell leads.",
+                "focus": "Cook-Chill Kettle & Halal / Allergen Changeover Sync",
+                "workflow_hook": "Flag schedule reroutes that violate Halal or sesame/dairy allergen sanitation sequences.",
+                "est_hours_saved_month": 26.0,
+            },
+            {
+                "agent_id": "quality_shield",
+                "agent_name": "SafeBatch",
+                "code_name": "QS-04",
+                "focus": "BRCGS, ISO 22000 & CFIA SFCR Recall-Readiness Packets",
+                "workflow_hook": "Bundle cook-temp CCP charts, spice lot COAs, and finished-pouch trace logs into BRCGS audit packets.",
+                "est_hours_saved_month": 30.0,
+            },
+            {
+                "agent_id": "plant_beacon",
+                "agent_name": "PlantBeacon",
+                "code_name": "PB-05",
+                "focus": "Prepared-Foods Margin & Shrinkage Reduction Briefings",
+                "workflow_hook": "Aggregate kettle yield loss, supplier credits, and QA hours saved into weekly executive Google Docs.",
+                "est_hours_saved_month": 16.0,
+            },
+        ],
+        "simulated_findings": [
+            {
+                "issue_title": "Heavy Cream & Cheddar Price Creep Exceeding Quarterly NetSuite Contract Cap",
+                "agent_name": "CostSentry",
+                "exception_type": "rate_mismatch",
+                "estimated_monthly_impact_usd": 3680.0,
+                "reclaimed_hours_month": 16.0,
+                "source_systems": ["NetSuite Contract PO Sheet", "Dairy Supplier AP Invoice"],
+                "summary": "Caught unapproved dairy surcharge and fuel add-on across 11 weekly refrigerated deliveries.",
+            },
+            {
+                "issue_title": "Kettle Sauce Batch Yield Loss +6.4% Above Standard Fill Spec on Line #2",
+                "agent_name": "RecipeGuard",
+                "exception_type": "quantity_mismatch",
+                "estimated_monthly_impact_usd": 2740.0,
+                "reclaimed_hours_month": 15.0,
+                "source_systems": ["Infor Batch Log", "Excel Kettle Yield Sheet"],
+                "summary": "Isolated recurring pouch over-fill and kettle heel shrink on high-viscosity Alfredo run.",
+            },
+            {
+                "issue_title": "Sesame Sauce Scheduled Prior to Allergen-Free Kettle Run Without Wash Sign-Off",
+                "agent_name": "LinePulse",
+                "exception_type": "dispatch_discrepancy",
+                "estimated_monthly_impact_usd": 2450.0,
+                "reclaimed_hours_month": 14.0,
+                "source_systems": ["Cook-Chill Production Schedule", "Sanitation Swab Sheet"],
+                "summary": "Re-sequenced kettle batch order 24 hours ahead of shift start to avoid emergency CIP downtime.",
+            },
+        ],
+        "est_monthly_savings_usd": 8870.0,
+        "est_monthly_hours_saved": 132.0,
+    },
+    "york-allergen-free": {
+        "slug": "york-allergen-free",
+        "domain": "york-allergen-free.ca",
+        "company_name": "York Allergen-Free Snacks & Milling Inc. (Illustrative)",
+        "subsector": "Gluten-Free Granola, Nut-Free Baked Snacks & Specialty Milling",
+        "location": "Vaughan, ON (GTA)",
+        "erp_stack": ["SAP Business One", "Sage", "Barcode & Lot Traceability", "Excel & Batch Spreadsheets"],
+        "compliance_tags": ["Gluten-Free", "Peanut-Free Facility", "Organic", "SQF", "HACCP"],
+        "executive_hook": (
+            "Protect certified Gluten-Free, Peanut-Free, and Organic integrity across SAP Business One & floor "
+            "lot logs while recovering hidden grain shortfalls and co-pack margin leaks."
+        ),
+        "observed_signals": [
+            "Illustrative Vaughan specialty snack & gluten-free bakery producer serving Canadian natural grocers (illustrative benchmark)",
+            "Modeled on SAP Business One / Sage financials with barcoded raw-grain lot scanning and Excel QA swab sheets",
+            "Maintains certified Gluten-Free, Peanut-Free Facility, Organic, SQF, and HACCP standards",
+        ],
+        "top_opportunities": [
+            "Verify gluten-free oat, seed & maple syrup receiving weights and organic lot COAs (RecipeGuard & SafeBatch)",
+            "Catch organic ingredient surcharge creep and unbilled private-label co-pack runs before close (CostSentry)",
+            "Enforce Organic-before-Conventional & allergen-validated sequencing across roasting/baking ovens (LinePulse)",
+            "Publish weekly PlantBeacon lot-yield, trim-loss & supplier NCR recovery briefs for leadership (PlantBeacon)",
+        ],
+        "agent_deployments": [
+            {
+                "agent_id": "quality_shield",
+                "agent_name": "SafeBatch",
+                "code_name": "QS-04",
+                "focus": "Gluten-Free / Peanut-Free / Organic Lot & Swab Packets",
+                "workflow_hook": "Connect ELISA allergen swab logs, organic COAs, and barcoded tote IDs into 1-click audit binders.",
+                "est_hours_saved_month": 34.0,
+            },
+            {
+                "agent_id": "bom_guard",
+                "agent_name": "RecipeGuard",
+                "code_name": "BG-01",
+                "focus": "Specialty Grain Shortfalls & Baking Moisture/Yield Loss",
+                "workflow_hook": "Match bulk grain super-sack scale weights to SAP Business One POs and monitor oven bake-loss targets.",
+                "est_hours_saved_month": 30.0,
+            },
+            {
+                "agent_id": "cost_sentry",
+                "agent_name": "CostSentry",
+                "code_name": "CS-02",
+                "focus": "Organic Ingredient Price Creep & Co-Pack Billing Audit",
+                "workflow_hook": "Flag unapproved organic/GF commodity premiums and unbilled private-label co-pack pallets in Sage.",
+                "est_hours_saved_month": 24.0,
+            },
+            {
+                "agent_id": "line_pulse",
+                "agent_name": "LinePulse",
+                "code_name": "LP-03",
+                "focus": "Organic-First Oven Sequencing & Packaging Line Sync",
+                "workflow_hook": "Keep roasting, granola-slab baking, and pouching lines aligned with Organic/GF changeover rules.",
+                "est_hours_saved_month": 22.0,
+            },
+            {
+                "agent_id": "plant_beacon",
+                "agent_name": "PlantBeacon",
+                "code_name": "PB-05",
+                "focus": "Specialty Milling & Snack ROI Executive Digest",
+                "workflow_hook": "Summarize reclaimed QA binder hours, grain credit memos, and yield savings in a Friday Google Doc.",
+                "est_hours_saved_month": 14.0,
+            },
+        ],
+        "simulated_findings": [
+            {
+                "issue_title": "Gluten-Free Certified Oat Tote Short-Weighted vs. SAP Business One PO Receipt",
+                "agent_name": "RecipeGuard",
+                "exception_type": "quantity_mismatch",
+                "estimated_monthly_impact_usd": 2390.0,
+                "reclaimed_hours_month": 14.0,
+                "source_systems": ["Dock Scale Slip CSV", "SAP Business One PO Receipt"],
+                "summary": "Identified 3.8% net weight shortage across 6 certified gluten-free oat totes before AP settlement.",
+            },
+            {
+                "issue_title": "Organic Maple Syrup Supplier Invoice Billed Above Contracted Rate + Fuel Surcharge",
+                "agent_name": "CostSentry",
+                "exception_type": "rate_mismatch",
+                "estimated_monthly_impact_usd": 1960.0,
+                "reclaimed_hours_month": 12.0,
+                "source_systems": ["Vendor Blanket PO", "Sage AP Invoice Export"],
+                "summary": "Caught unapproved drum surcharge and seasonal price bump prior to monthly AP run.",
+            },
+            {
+                "issue_title": "Missing ELISA Gluten Swab Verification on Packaging Line Changeover Packet",
+                "agent_name": "SafeBatch",
+                "exception_type": "dispatch_discrepancy",
+                "estimated_monthly_impact_usd": 2280.0,
+                "reclaimed_hours_month": 20.0,
+                "source_systems": ["Barcode Lot Log", "Excel QA Swab Sheet"],
+                "summary": "Pre-assembled complete Gluten-Free & Peanut-Free lot trace and flagged 1 missing swab sign-off before shipping.",
+            },
+        ],
+        "est_monthly_savings_usd": 6630.0,
+        "est_monthly_hours_saved": 124.0,
+    },
+    "surati-foods": {
+        "slug": "surati-foods",
+        "domain": "suratiworld.com",
+        "company_name": "Surati Foods (Surati Sweet Mart Ltd.)",
+        "subsector": "Specialty Snacks, Sweets, Baked Goods & Cross-Border Food Manufacturing",
+        "location": "Scarborough / Toronto, ON & North America",
+        "erp_stack": ["Plant ERP / Accounting (to verify)", "EDI & Distributor Orders", "Excel & Batch Spreadsheets"],
+        "compliance_tags": ["CFIA SFCR", "HACCP", "SQF", "FDA FSMA (to verify)"],
+        "executive_hook": (
+            "Start with practical AI education and a 14-day read-only pilot to catch cross-border "
+            "ingredient price creep, recipe yield loss, and CFIA/FDA lot-trace gaps across high-SKU lines."
+        ),
+        "observed_signals": [
+            "Family-owned GTA food manufacturer & distributor producing Indian snacks (farsan), sweets (mithai), baked goods, and frozen items",
+            "Multi-site North American footprint (Toronto HQ plus US operations) with broad retail & distributor SKU mix (exact ERP stack to verify on discovery)",
+            "Cross-border CFIA / FDA allergen & lot-traceability requirements across nuts, dairy, wheat, and sesame lines (to verify on discovery)",
+        ],
+        "top_opportunities": [
+            "Audit bulk gram flour, edible oil, spice & nut receiving weights and recipe yield loss (RecipeGuard)",
+            "Catch supplier price creep, duplicate bills, and unbilled wholesale distributor shipments (CostSentry)",
+            "Sequence frying, baking, and pouch-packaging lines around nut/dairy allergen washdowns (LinePulse)",
+            "Assemble CFIA SFCR & FDA lot-traceability and supplier COA packets in minutes (SafeBatch)",
+        ],
+        "agent_deployments": [
+            {
+                "agent_id": "bom_guard",
+                "agent_name": "RecipeGuard",
+                "code_name": "BG-01",
+                "focus": "Bulk Spice, Flour & Oil Receiving + Recipe Yield Variance",
+                "workflow_hook": "Compare dock scale weights against POs and track oil/batter absorption and yield loss per batch.",
                 "est_hours_saved_month": 36.0,
             },
             {
                 "agent_id": "cost_sentry",
                 "agent_name": "CostSentry",
                 "code_name": "CS-02",
-                "focus": "Rapid-Quote Variance & Supplier Invoice Audit",
-                "workflow_hook": "Compare 1-day engineering quotes against actual weld/machining hours & vendor bills.",
+                "focus": "3-Way PO / Receiving / Invoice & Distributor Billing Audit",
+                "workflow_hook": "Flag commodity rate creep on imported spices, nuts, and packaging film before AP approval.",
+                "est_hours_saved_month": 30.0,
+            },
+            {
+                "agent_id": "line_pulse",
+                "agent_name": "LinePulse",
+                "code_name": "LP-03",
+                "focus": "High-SKU Fryer, Oven & Packaging Line Changeover Sync",
+                "workflow_hook": "Align ERP schedules with real floor runs and allergen washdown windows across snack and sweet lines.",
                 "est_hours_saved_month": 26.0,
             },
-        ],
-        "simulated_findings": [
-            {
-                "issue_title": "Quote Underestimated Stress-Relief & Paint Prep Hours on Multi-Process Assembly",
-                "agent_name": "CostSentry",
-                "exception_type": "rate_mismatch",
-                "estimated_monthly_impact_usd": 3650.0,
-                "reclaimed_hours_month": 18.0,
-                "source_systems": ["Estimating Sheet", "2nd-Shift Job Cost Log"],
-                "summary": "Highlighted recurring margin variance on formed-and-welded brackets for next quoting cycle.",
-            },
-            {
-                "issue_title": "Furnace Stress-Relief Chart & CMM Report Missing Link Before ITAR Dispatch",
-                "agent_name": "QualityShield",
-                "exception_type": "quantity_mismatch",
-                "estimated_monthly_impact_usd": 4100.0,
-                "reclaimed_hours_month": 28.0,
-                "source_systems": ["Heat-Treat Chart PDF", "CMM Inspection Export"],
-                "summary": "Matched serial numbers across weld and inspection sheets in seconds instead of manual binder review.",
-            },
-        ],
-        "est_monthly_savings_usd": 7750.0,
-        "est_monthly_hours_saved": 106.0,
-    },
-    "styberg": {
-        "slug": "styberg",
-        "domain": "styberg.com",
-        "company_name": "Styberg Engineering",
-        "subsector": "Precision CNC Machining & Custom Metal Fabrication",
-        "location": "Racine, Wisconsin",
-        "erp_stack": ["Plant ERP / Routing", "Multi-Step Stamping & Heat Treat Logs", "Nadcap Quality Systems"],
-        "compliance_tags": ["Nadcap (Welding, NDT, AC7004)", "ISO 9001:2015", "IATF 16949"],
-        "executive_hook": (
-            "Unify multi-step stamping, Grob spline forming, heat-treat WIP, and Nadcap/IATF 16949 traceability under one audit sidecar."
-        ),
-        "observed_signals": [
-            "175,000 sq. ft. ESOP facility (~150 employees) uniting 1,000-ton stamping, CNC, laser welding, heat treat & Grob forming",
-            "New executive team scaling robotics, conveyor automation, and AI evaluation across complex OEM routings",
-            "Maintains Nadcap (Welding, NDT, Aerospace Quality AC7004), ISO 9001:2015 & IATF 16949 compliance",
-        ],
-        "top_opportunities": [
-            "Automate Nadcap AC7004 / IATF 16949 traceability across multi-process routings (QualityShield)",
-            "Eliminate WIP blind spots between stamping, heat-treat, laser weld & finishing cells (LinePulse)",
-            "Catch BOM scrap drift & die/heat-treat routing cost overruns before period close (BOMGuard & CostSentry)",
-        ],
-        "agent_deployments": [
             {
                 "agent_id": "quality_shield",
-                "agent_name": "QualityShield",
+                "agent_name": "SafeBatch",
                 "code_name": "QS-04",
-                "focus": "Nadcap AC7004 / NDT & IATF 16949 Traceability",
-                "workflow_hook": "Connect heat-treat, weld NDT & dimensional inspection records into audit-ready packets.",
-                "est_hours_saved_month": 48.0,
-            },
-            {
-                "agent_id": "bom_guard",
-                "agent_name": "BOMGuard",
-                "code_name": "BG-01",
-                "focus": "Stamping Scrap & Multi-Step Routing Variances",
-                "workflow_hook": "Detect blanking/coil scrap drift and heat-treat yield loss across long OEM routings.",
+                "focus": "Cross-Border CFIA SFCR / FDA Lot Trace & COA Packets",
+                "workflow_hook": "Bind raw ingredient COAs, allergen swabs, and finished lot codes into recall-ready packets.",
                 "est_hours_saved_month": 32.0,
             },
             {
-                "agent_id": "line_pulse",
-                "agent_name": "LinePulse",
-                "code_name": "LP-03",
-                "focus": "Workcenter WIP Visibility (1,000T Press → CNC)",
-                "workflow_hook": "Spot queued WIP delays between stamping, Grob cold-forming & grinding bays.",
-                "est_hours_saved_month": 30.0,
+                "agent_id": "plant_beacon",
+                "agent_name": "PlantBeacon",
+                "code_name": "PB-05",
+                "focus": "Multi-Site Operations & Supply Chain ROI Brief",
+                "workflow_hook": "Publish a weekly COO summary of caught margin leaks, yield variance, and reclaimed QA/ops hours.",
+                "est_hours_saved_month": 16.0,
             },
         ],
         "simulated_findings": [
             {
-                "issue_title": "Heavy-Press Coil Consumption Exceeding Routing Standard Across Batch #SY-408",
-                "agent_name": "BOMGuard",
+                "issue_title": "Bulk Chickpea Flour & Edible Oil Delivery Short-Weighted vs. PO Receipt",
+                "agent_name": "RecipeGuard",
                 "exception_type": "quantity_mismatch",
-                "estimated_monthly_impact_usd": 4650.0,
-                "reclaimed_hours_month": 19.0,
-                "source_systems": ["Coil Receiving Log", "Press Stamping Yield CSV"],
-                "summary": "Quantified exact edge-trim & setup scrap variance on 1,000-ton stamping run for engineering review.",
+                "estimated_monthly_impact_usd": 2950.0,
+                "reclaimed_hours_month": 16.0,
+                "source_systems": ["Dock Scale Slip CSV", "Purchasing PO Export"],
+                "summary": "Illustrative benchmark: flagged 3.4% net weight shortfall across bulk flour and oil totes prior to AP settlement.",
             },
             {
-                "issue_title": "Unmatched NDT Inspection Cert Holding Heat-Treated Aerospace Spline Lot",
-                "agent_name": "QualityShield",
+                "issue_title": "Packaging Film & Spice Supplier Invoice Exceeds Contracted Rate Sheet",
+                "agent_name": "CostSentry",
+                "exception_type": "rate_mismatch",
+                "estimated_monthly_impact_usd": 2480.0,
+                "reclaimed_hours_month": 14.0,
+                "source_systems": ["Vendor Rate Sheet", "AP Invoice CSV"],
+                "summary": "Illustrative benchmark: caught unapproved freight surcharge and 6.2% unit-rate creep across 4 supplier invoices.",
+            },
+            {
+                "issue_title": "Cross-Border Lot Packet Missing Nut-Allergen Washdown Sign-Off",
+                "agent_name": "SafeBatch",
                 "exception_type": "dispatch_discrepancy",
-                "estimated_monthly_impact_usd": 3800.0,
-                "reclaimed_hours_month": 26.0,
-                "source_systems": ["Heat-Treat Lot Log", "Nadcap NDT Sign-Off Sheet"],
-                "summary": "Pre-assembled complete AC7004 packet and alerted QA lead automatically before dock release.",
+                "estimated_monthly_impact_usd": 2200.0,
+                "reclaimed_hours_month": 22.0,
+                "source_systems": ["Batch Lot Log", "QA Sanitation Sheet"],
+                "summary": "Illustrative benchmark: assembled CFIA/FDA trace packet and held 1 lot for missing allergen verification before dispatch.",
             },
         ],
-        "est_monthly_savings_usd": 8450.0,
-        "est_monthly_hours_saved": 110.0,
-    },
-    "prd-inc": {
-        "slug": "prd-inc",
-        "domain": "prd-inc.com",
-        "company_name": "PRD, Inc.",
-        "subsector": "Custom Plastic Injection Molding & Assembly",
-        "location": "Springville, Indiana",
-        "erp_stack": ["DelmiaWorks (IQMS) ERP/MES", "Yushin 5-Axis Robotics Logs", "D&M Tool Corp. Tooling Sync"],
-        "compliance_tags": ["IATF 16949", "ISO 14001", "ITAR Drone/Defense", "ISO/IEC 17025 Lab"],
-        "executive_hook": (
-            "Cut manual DelmiaWorks (IQMS) shop-floor data entry while gating ITAR defense & sister-plant tooling handoffs."
-        ),
-        "observed_signals": [
-            "72,000 sq. ft. plant running DelmiaWorks (IQMS) alongside 20–610T Toshiba electric presses & Yushin robotics",
-            "Shop-floor job postings cite manual IQMS data entry & work-order navigation friction for technicians/handlers",
-            "Scaling into ITAR defense/drones, EV battery & data-center runs alongside sister toolmaker D&M Tool Corp.",
-        ],
-        "top_opportunities": [
-            "Eliminate manual DelmiaWorks work-order, resin lot & cycle reconciliation (LinePulse & BOMGuard)",
-            "Connect in-house 3D-scan/LED lab & ISO 17025 calibration into IATF/ITAR compliance packets (QualityShield)",
-            "Track sister-company D&M Tool Corp. tooling milestones vs. press launch POs (CostSentry)",
-        ],
-        "agent_deployments": [
-            {
-                "agent_id": "line_pulse",
-                "agent_name": "LinePulse",
-                "code_name": "LP-03",
-                "focus": "DelmiaWorks (IQMS) Shop-Floor Work-Order Sync",
-                "workflow_hook": "Cross-check Toshiba press cycles & secondary assembly vs. IQMS work-order statuses.",
-                "est_hours_saved_month": 44.0,
-            },
-            {
-                "agent_id": "quality_shield",
-                "agent_name": "QualityShield",
-                "code_name": "QS-04",
-                "focus": "IATF 16949 / ITAR & ISO 17025 Metrology Packets",
-                "workflow_hook": "Bind 3D-scan metrology & gage calibration statuses directly to production lots.",
-                "est_hours_saved_month": 34.0,
-            },
-            {
-                "agent_id": "bom_guard",
-                "agent_name": "BOMGuard",
-                "code_name": "BG-01",
-                "focus": "Resin Lot Movement & Runner/Scrap Audits",
-                "workflow_hook": "Catch material handler IQMS lot-entry mismatches before inventory counts drift.",
-                "est_hours_saved_month": 28.0,
-            },
-        ],
-        "simulated_findings": [
-            {
-                "issue_title": "DelmiaWorks Resin Lot Transfer Missed on Night Shift Secondary Assembly Run",
-                "agent_name": "BOMGuard",
-                "exception_type": "quantity_mismatch",
-                "estimated_monthly_impact_usd": 3180.0,
-                "reclaimed_hours_month": 20.0,
-                "source_systems": ["DelmiaWorks (IQMS) Lot Export", "Press Floor Material Sheet"],
-                "summary": "Caught unposted resin lot transfer saving 6+ hours of manual month-end physical cycle reconciliation.",
-            },
-            {
-                "issue_title": "Secondary Sonic-Weld Cell Completed Rush Batch Marked Open in IQMS",
-                "agent_name": "LinePulse",
-                "exception_type": "unbilled_job",
-                "estimated_monthly_impact_usd": 2750.0,
-                "reclaimed_hours_month": 18.0,
-                "source_systems": ["Assembly Cell Log", "DelmiaWorks Work Orders"],
-                "summary": "Synced robot/secondary assembly counts directly against IQMS work order for timely invoicing.",
-            },
-        ],
-        "est_monthly_savings_usd": 5930.0,
-        "est_monthly_hours_saved": 106.0,
+        "est_monthly_savings_usd": 7630.0,
+        "est_monthly_hours_saved": 140.0,
     },
 }
 
@@ -783,7 +652,7 @@ SEEDED_PROSPECT_PREVIEWS: dict[str, ProspectPreviewResponse] = {
 
 
 def build_deterministic_preview_from_payload(req: ProspectPreviewCreate) -> ProspectPreviewResponse:
-    """Constructs a tailored read-only Faktry AI Audit Preview for any discovered manufacturer."""
+    """Constructs a tailored read-only Faktry AI Audit Preview for any discovered food manufacturer."""
     slug = normalize_preview_slug(req.slug or req.domain or req.company_name)
     if slug in SEEDED_PROSPECT_PREVIEWS and not req.observed_signals:
         return SEEDED_PROSPECT_PREVIEWS[slug]
@@ -803,79 +672,91 @@ def build_deterministic_preview_from_payload(req: ProspectPreviewCreate) -> Pros
     signals = [str(s).strip() for s in (req.observed_signals or []) if str(s).strip()][:5]
     if not signals:
         signals = [
-            f"{req.subsector} manufacturer operating in {req.location or 'North America'}",
-            f"Core workflows run across {', '.join(erp_stack[:2])}",
+            f"{req.subsector} producer operating in {req.location or 'North America'} (to verify on discovery)",
+            f"Core workflows run across {', '.join(erp_stack[:2])} (to verify on discovery)",
         ]
 
     opps = [str(o).strip() for o in (req.top_opportunities or []) if str(o).strip()][:4]
     if not opps:
         opps = [
-            "3-way PO, receiving scale & supplier invoice reconciliation without ERP replacement (CostSentry & BOMGuard)",
-            "Shop-floor cell schedule sync & compliance packet assembly (LinePulse & QualityShield)",
+            "3-way ingredient PO, receiving scale & supplier invoice reconciliation without ERP replacement (CostSentry & RecipeGuard)",
+            "Allergen-aware line schedule sync & HACCP/CFIA recall-readiness packet assembly (LinePulse & SafeBatch)",
         ]
 
     agent_deployments = [
         ProspectAgentPlan(
             agent_id="bom_guard",
-            agent_name="BOMGuard",
+            agent_name="RecipeGuard",
             code_name="BG-01",
-            focus="Receiving Weights, Raw Material & BOM Variances",
-            workflow_hook=f"Cross-check receiving slips & material consumption against {erp_stack[0]} routers.",
+            focus="Receiving Weights, Ingredient Lots & Recipe Yield Variances",
+            workflow_hook=f"Cross-check receiving scale slips & batch ingredient consumption against {erp_stack[0]} recipes.",
             est_hours_saved_month=32.0,
         ),
         ProspectAgentPlan(
             agent_id="cost_sentry",
             agent_name="CostSentry",
             code_name="CS-02",
-            focus="3-Way PO Rate Creep & Duplicate Invoices",
-            workflow_hook="Catch vendor price drift, duplicate bills, and unbilled work orders prior to AP/AR close.",
+            focus="Ingredient Price Creep, Duplicate Bills & Unbilled Orders",
+            workflow_hook="Catch flour, dairy, egg & packaging price drift, duplicate bills, and unbilled wholesale orders prior to AP/AR close.",
             est_hours_saved_month=30.0,
         ),
         ProspectAgentPlan(
             agent_id="line_pulse",
             agent_name="LinePulse",
             code_name="LP-03",
-            focus="Shop-Floor Workcenter & Shift Handoff Sync",
-            workflow_hook=f"Surface stalled {req.subsector.lower()} jobs between office schedules and shop cells.",
+            focus="Line Scheduling & Allergen Changeover Handoff Sync",
+            workflow_hook=f"Prevent allergen washdown conflicts and stalled {req.subsector.lower()} batches between office schedules and plant lines.",
             est_hours_saved_month=28.0,
         ),
         ProspectAgentPlan(
             agent_id="quality_shield",
-            agent_name="QualityShield",
+            agent_name="SafeBatch",
             code_name="QS-04",
-            focus=(f"{compliance_tags[0]} & Supplier NCR Packets" if compliance_tags else "QA & Supplier NCR Evidence Packets"),
-            workflow_hook="Compile heat certs, inspection outputs, and vendor chargeback proof in 1 click.",
-            est_hours_saved_month=24.0,
+            focus=(
+                f"{compliance_tags[0]} Traceability & Recall-Readiness Packets"
+                if compliance_tags
+                else "HACCP / CFIA SFCR Traceability & Supplier NCR Packets"
+            ),
+            workflow_hook="Compile supplier COAs, lot codes, sanitation sign-offs, and vendor shortage claims in 1 click.",
+            est_hours_saved_month=26.0,
+        ),
+        ProspectAgentPlan(
+            agent_id="plant_beacon",
+            agent_name="PlantBeacon",
+            code_name="PB-05",
+            focus="Executive Margin Recovery & Weekly Plant ROI Briefs",
+            workflow_hook="Roll up caught ingredient overcharges, yield loss, and QA hours saved into a Google Docs executive brief.",
+            est_hours_saved_month=18.0,
         ),
     ]
 
     findings = [
         ProspectPreviewFinding(
-            issue_title=f"Vendor Unit-Rate & Surcharge Drift vs Contracted PO at {req.company_name}",
+            issue_title=f"Commodity Ingredient Unit-Rate & Surcharge Drift vs Contracted PO at {req.company_name}",
             agent_name="CostSentry",
             exception_type="rate_mismatch",
             estimated_monthly_impact_usd=3250.0,
             reclaimed_hours_month=16.0,
             source_systems=[erp_stack[0], "Supplier Invoice Export"],
-            summary="Sample benchmark: catches unapproved raw-material or subcontract surcharges before AP release.",
+            summary="Sample benchmark: catches unapproved flour, butter, egg, or packaging surcharges before AP release.",
         ),
         ProspectPreviewFinding(
-            issue_title="Receiving Weight / BOM Scrap Consumption Variance Outside Tolerance",
-            agent_name="BOMGuard",
+            issue_title="Receiving Weight Shortfall & Recipe Yield Variance Outside Tolerance",
+            agent_name="RecipeGuard",
             exception_type="quantity_mismatch",
             estimated_monthly_impact_usd=2840.0,
             reclaimed_hours_month=18.0,
-            source_systems=["Receiving Dock Scale Log", "Work Order BOM Sheet"],
-            summary="Sample benchmark: flags short deliveries and excess material pulls before margin erodes.",
+            source_systems=["Receiving Dock Scale Log", "Batch Recipe / Yield Sheet"],
+            summary="Sample benchmark: flags short-weighed raw ingredient deliveries and batch shrink before margin erodes.",
         ),
         ProspectPreviewFinding(
-            issue_title=f"Completed Shop-Floor Batch Missing Downstream Closeout in {erp_stack[0]}",
+            issue_title=f"Allergen Changeover Drift & Unlinked Lot Traceability in {erp_stack[0]}",
             agent_name="LinePulse",
-            exception_type="unbilled_job",
+            exception_type="dispatch_discrepancy",
             estimated_monthly_impact_usd=2150.0,
             reclaimed_hours_month=14.0,
-            source_systems=["Shop-Floor Production Log", erp_stack[0]],
-            summary="Sample benchmark: eliminates manual morning spreadsheet reconciliation between shifts.",
+            source_systems=["Production Line Schedule", erp_stack[0]],
+            summary="Sample benchmark: surfaces allergen washdown conflicts and reconciles batch lot logs between shifts.",
         ),
     ]
 
@@ -883,20 +764,20 @@ def build_deterministic_preview_from_payload(req: ProspectPreviewCreate) -> Pros
         slug=slug,
         domain=clean_domain or slug,
         company_name=req.company_name.strip(),
-        subsector=req.subsector.strip() or "Precision Manufacturing",
+        subsector=req.subsector.strip() or "Food & Beverage Manufacturing",
         location=req.location.strip() or "North America",
         erp_stack=erp_stack,
         compliance_tags=compliance_tags,
         executive_hook=(
             f"Run Faktry AI as a zero-disruption read-only sidecar over {req.company_name}'s "
-            f"{erp_stack[0]} workflows—catching cost leaks & QA bottlenecks in 14 days."
+            f"{erp_stack[0]} workflows—catching ingredient cost leaks, yield loss & food-safety bottlenecks in 14 days."
         ),
         observed_signals=signals,
         top_opportunities=opps,
         agent_deployments=agent_deployments,
         simulated_findings=findings,
         est_monthly_savings_usd=8240.0,
-        est_monthly_hours_saved=114.0,
+        est_monthly_hours_saved=134.0,
         pilot_plan=DEFAULT_PILOT_PLAN,
         simulation_notice=DEFAULT_SIMULATION_NOTICE,
     )

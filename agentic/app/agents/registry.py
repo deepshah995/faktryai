@@ -1,4 +1,4 @@
-"""Central Registry for the 5 Specialized Manufacturing Operations Swarm Agents.
+"""Central Registry for the 5 Specialized Food Production Operations Swarm Agents.
 
 Defines agent identities, personas, cost/time-saving focus, tutorials, and sample scenarios.
 """
@@ -50,21 +50,21 @@ class AgentDefinition:
 AGENTS_REGISTRY: dict[str, AgentDefinition] = {
     "bom_guard": AgentDefinition(
         id="bom_guard",
-        name="BOMGuard",
+        name="RecipeGuard",
         code_name="BG-01",
-        title="Material & BOM Variance Auditor",
-        tagline="Catches raw material shortages, receiving weight variances, and BOM over-consumption before they erode margin.",
-        category="Materials & Inventory",
+        title="Ingredient, Receiving & Recipe Variance Auditor",
+        tagline="Catches raw ingredient shortages, receiving weight variances, and recipe yield over-consumption before they erode margin.",
+        category="Ingredients & Inventory",
         color_theme="emerald",
         icon_name="Scale",
         avatar_url="/agents/bom_guard.svg",
-        specialization="Raw material receiving slips vs PO & Bill-of-Materials usage",
+        specialization="Raw ingredient receiving slips vs PO & recipe formulation usage",
         reconciles_records=["service_ticket", "load_record"],
         exception_types_handled=["quantity_mismatch"],
-        cost_savings_focus="Prevents paying for short-shipped steel, resin & billets and stops unallocated BOM scrap.",
+        cost_savings_focus="Prevents paying for short-shipped flour, butter, sugar & cocoa and stops unallocated recipe yield loss.",
         time_saved_per_task_mins=40.0,
-        inputs=["Receiving Scale Slips", "Material Issue Tickets", "Google Sheets Receiving Log"],
-        outputs=["Shortage Credit Proposal", "BOM Cost Variance Alert"],
+        inputs=["Receiving Scale Slips", "Ingredient Issue Slips", "Google Sheets Receiving Log"],
+        outputs=["Shortage Credit Proposal", "Recipe Cost Variance Alert"],
         key_metrics={
             "accuracy_rate": "99.4%",
             "avg_resolution_time": "1.2s",
@@ -73,41 +73,41 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
             "active_status": "Online & Watching",
         },
         capabilities=[
-            "Certified Receiving Dock Scale vs PO / Material Ticket Matching",
-            "Bill of Materials (BOM) Consumption Tolerance Auditing",
-            "Automatic Unit-Cost Shortage & Scrap Impact Computation",
+            "Certified Receiving Dock Scale vs PO / Ingredient Slip Matching",
+            "Recipe & Batch Formulation Consumption Tolerance Auditing",
+            "Automatic Unit-Cost Shortage & Yield Loss Impact Computation",
             "One-Click Inventory Adjustment & Vendor Credit Payload Generation",
         ],
         simple_summary=(
-            "When raw aluminum or steel arrives at the plant, the receiving scale weighs the delivery while "
-            "the vendor bills the PO estimate. If a supplier short-ships or production pulls excess material "
-            "against the BOM, BOMGuard catches the exact variance and prepares the adjustment automatically."
+            "When bulk flour, butter, or sugar arrives at the plant, the receiving scale weighs the delivery while "
+            "the vendor bills the PO estimate. If a supplier short-ships or production pulls excess ingredients "
+            "against the recipe, RecipeGuard catches the exact variance and prepares the adjustment automatically."
         ),
         full_tutorial=[
             {
                 "step": 1,
-                "title": "The Hidden Material Margin Leak",
+                "title": "The Hidden Ingredient Margin Leak",
                 "explanation": (
-                    "Suppliers invoice based on estimated coil or billet weights, while receiving docks weigh "
-                    "incoming lots on certified floor scales. Even a 5-10% shortage across daily shipments silently drains thousands."
+                    "Suppliers invoice based on estimated silo, tote, or pallet weights, while receiving docks weigh "
+                    "incoming lots on certified floor scales. Even a 5-10% shortage across daily deliveries silently drains thousands."
                 ),
-                "papers_compared": ["Material Work Order / PO", "Certified Receiving Dock Slip"],
+                "papers_compared": ["Ingredient Production Run / PO", "Certified Receiving Dock Slip"],
             },
             {
                 "step": 2,
-                "title": "What BOMGuard Checks Automatically",
+                "title": "What RecipeGuard Checks Automatically",
                 "explanation": (
-                    "BOMGuard cross-checks every material receipt against the PO and BOM standard quantity, "
+                    "RecipeGuard cross-checks every ingredient receipt against the PO and recipe standard quantity, "
                     "isolates variances above your tolerance threshold, and calculates the exact dollar impact."
                 ),
-                "papers_compared": ["Receiving Net Weight", "BOM Standard Quantity"],
+                "papers_compared": ["Receiving Net Weight", "Recipe Standard Quantity"],
             },
             {
                 "step": 3,
                 "title": "Cost & Time Saved for the Plant",
                 "explanation": (
-                    "Instead of engineers and buyers spending 40 minutes hunting down dock slips, BOMGuard prepares "
-                    "a grounded vendor credit or BOM cost adjustment ready for 1-click manager sign-off."
+                    "Instead of production staff and buyers spending 40 minutes hunting down dock slips, RecipeGuard prepares "
+                    "a grounded vendor credit or recipe cost adjustment ready for 1-click manager sign-off."
                 ),
                 "papers_compared": ["Manager 1-Click Approval", "Synced Google Sheet Cost Ledger"],
             },
@@ -115,27 +115,27 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
         sample_scenarios=[
             {
                 "scenario_id": "bg_coil_shortage",
-                "title": "Aluminum Billet Receiving Dock Shortage",
-                "customer": "Apex Precision Metals",
+                "title": "Bulk Bread Flour Receiving Dock Shortage",
+                "customer": "Prairie Gold Bakery Supply",
                 "ticket_no": "WO-4410",
                 "scale_slip": "RCV-110",
                 "ticket_tonnage": 6.8,
                 "certified_tonnage": 4.0,
                 "contract_rate": 50.0,
                 "variance": -2.8,
-                "expected_resolution": "Recover $140.00 Vendor Material Shortage Credit on WO-4410",
+                "expected_resolution": "Recover $140.00 Vendor Ingredient Shortage Credit on WO-4410",
             },
             {
                 "scenario_id": "bg_resin_overage",
-                "title": "Injection Molding Resin BOM Over-Consumption",
-                "customer": "Metro Polymer Systems",
+                "title": "Cultured Butter & Cocoa Recipe Over-Consumption",
+                "customer": "Maple Ridge Dairy",
                 "ticket_no": "WO-8821",
                 "scale_slip": "RCV-209",
                 "ticket_tonnage": 8.0,
                 "certified_tonnage": 11.5,
                 "contract_rate": 65.0,
                 "variance": 3.5,
-                "expected_resolution": "Reallocate $227.50 BOM Material Variance on WO-8821",
+                "expected_resolution": "Reallocate $227.50 Recipe Material Variance on WO-8821",
             },
         ],
     ),
@@ -149,7 +149,7 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
         color_theme="amber",
         icon_name="Receipt",
         avatar_url="/agents/cost_sentry.svg",
-        specialization="3-way Purchase Order, Work Order, and Invoice reconciliation",
+        specialization="3-way Purchase Order, Production Run, and Invoice reconciliation",
         reconciles_records=["invoice", "service_ticket"],
         exception_types_handled=["rate_mismatch", "unbilled_job", "duplicate_billing"],
         cost_savings_focus="Eliminates AP overpayments, duplicate supplier billing, and unbilled production runs.",
@@ -170,17 +170,17 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
             "One-Click Credit Memo & Rebill Payload Staging",
         ],
         simple_summary=(
-            "AP teams process hundreds of supplier and customer invoices weekly. A unit-price bump on raw stock, "
-            "a duplicate vendor invoice batch, or a shipped custom batch that was never invoiced drains profitability. "
-            "CostSentry audits every line item against POs and work orders before cash leaves the plant."
+            "AP teams process hundreds of supplier and customer invoices weekly. A unit-price bump on bulk ingredients, "
+            "a duplicate vendor invoice batch, or a shipped wholesale bakery batch that was never invoiced drains profitability. "
+            "CostSentry audits every line item against POs and production runs before cash leaves the plant."
         ),
         full_tutorial=[
             {
                 "step": 1,
-                "title": "Where Manufacturing Margins Leak",
+                "title": "Where Food Production Margins Leak",
                 "explanation": (
-                    "Vendors occasionally invoice above contracted PO unit rates or double-bill a sub-assembly batch. "
-                    "Meanwhile, rush custom fabrication orders sometimes ship without making it to billing."
+                    "Vendors occasionally invoice above contracted PO unit rates or double-bill a bulk ingredient lot. "
+                    "Meanwhile, rush wholesale bakery runs sometimes ship without making it to billing."
                 ),
                 "papers_compared": ["Supplier / Customer Invoice", "Contracted Purchase Order"],
             },
@@ -189,9 +189,9 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
                 "title": "What CostSentry Audits Automatically",
                 "explanation": (
                     "CostSentry mathematically checks (Quantity x Agreed Rate) vs billed total, detects duplicate "
-                    "invoice batches referencing the same PO/WO, and finds completed work orders with zero invoices."
+                    "invoice batches referencing the same PO/run, and finds completed production runs with zero invoices."
                 ),
-                "papers_compared": ["PO Unit Rates", "Invoice Line Items", "Completed Work Orders"],
+                "papers_compared": ["PO Unit Rates", "Invoice Line Items", "Completed Production Runs"],
             },
             {
                 "step": 3,
@@ -207,7 +207,7 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
             {
                 "scenario_id": "cs_rate_mismatch",
                 "title": "Supplier Unit Price Higher Than Contract PO",
-                "customer": "Titanium Steel Supply",
+                "customer": "Prairie Gold Flour Mills",
                 "invoice_ref": "INV-9021",
                 "ticket_no": "PO-4411",
                 "billed_amount": 350.0,
@@ -217,17 +217,17 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
             },
             {
                 "scenario_id": "cs_unbilled_batch",
-                "title": "Completed CNC Housing Batch Omitted from Billing",
-                "customer": "Pacific Robotics Corp",
+                "title": "Completed Artisan Sourdough Batch Omitted from Billing",
+                "customer": "Heartland Grocery Distributors",
                 "ticket_no": "WO-4413",
                 "unbilled_amount": 550.0,
                 "status": "completed",
-                "expected_resolution": "Capture $550.00 Revenue for Shipped Work Order WO-4413",
+                "expected_resolution": "Capture $550.00 Revenue for Shipped Production Run WO-4413",
             },
             {
                 "scenario_id": "cs_duplicate_bill",
-                "title": "Duplicate Sub-Assembly Invoice Across Two AP Batches",
-                "customer": "Delta Precision Stamping",
+                "title": "Duplicate Ingredient Lot Invoice Across Two AP Batches",
+                "customer": "Golden Yolk Eggs",
                 "invoices": ["INV-9021", "INV-9099"],
                 "duplicate_amount": 350.0,
                 "expected_resolution": "Void Duplicate Invoice INV-9099 to Save $350.00",
@@ -238,19 +238,19 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
         id="line_pulse",
         name="LinePulse",
         code_name="LP-03",
-        title="Production Schedule & Machine Cell Coordinator",
-        tagline="Keeps ERP production schedules synced with shop-floor CNC cell swaps, shift shifts, and maintenance hours.",
-        category="Shop Floor & Production",
+        title="Production Schedule & Oven/Mixer Line Coordinator",
+        tagline="Keeps ERP production schedules synced with production-floor oven/mixer line swaps, allergen changeovers, and sanitation hours.",
+        category="Production Floor & Lines",
         color_theme="blue",
         icon_name="Truck",
         avatar_url="/agents/line_pulse.svg",
-        specialization="ERP production schedule vs shop-floor work order execution",
+        specialization="ERP production schedule vs production-floor batch run execution",
         reconciles_records=["dispatch_record", "service_ticket"],
         exception_types_handled=["dispatch_discrepancy"],
-        cost_savings_focus="Prevents scheduling bottlenecks, unplanned machine downtime, and inaccurate OEE tracking.",
+        cost_savings_focus="Prevents scheduling bottlenecks, unplanned oven/mixer downtime, and inaccurate line utilization tracking.",
         time_saved_per_task_mins=55.0,
-        inputs=["ERP Production Schedule", "Shop-Floor Work Orders", "MES / SQL Machine Logs"],
-        outputs=["ERP Routing Sync Update", "Maintenance Hour Correction"],
+        inputs=["ERP Production Schedule", "Production-Floor Batch Runs", "MES / SQL Oven & Mixer Logs"],
+        outputs=["ERP Routing Sync Update", "Sanitation & Maintenance Hour Correction"],
         key_metrics={
             "accuracy_rate": "98.9%",
             "avg_resolution_time": "0.9s",
@@ -259,34 +259,34 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
             "active_status": "Online & Watching",
         },
         capabilities=[
-            "Machine Cell / Line Reassignment Detection (e.g. CNC-01 planned vs CNC-03 actual)",
-            "Shift Window Drift & Changeover Delay Identification",
-            "Work Order Completion Verification without Billing Disruption",
-            "Automatic ERP Schedule & Maintenance Hour Alignment",
+            "Oven / Mixer / Proofer Line Reassignment Detection (e.g. OVEN-LINE-01 planned vs OVEN-LINE-03 actual)",
+            "Shift Window Drift & Allergen Changeover Delay Identification",
+            "Production Run Completion Verification without Billing Disruption",
+            "Automatic ERP Schedule & Sanitation/Maintenance Hour Alignment",
         ],
         simple_summary=(
-            "Production planners schedule a batch on CNC Cell 01, but an unplanned spindle fault forces the floor "
-            "lead to run it on Cell 03. LinePulse detects the swap instantly and updates the schedule and machine "
-            "maintenance logs so OEE metrics and delivery promises stay accurate."
+            "Production planners schedule a dough batch on Oven Line 01, but an extended allergen washdown forces the floor "
+            "lead to run it on Oven Line 03. LinePulse detects the swap instantly and updates the schedule and line "
+            "maintenance logs so utilization metrics and delivery promises stay accurate."
         ),
         full_tutorial=[
             {
                 "step": 1,
-                "title": "The Shop-Floor vs ERP Gap",
+                "title": "The Production-Floor vs ERP Gap",
                 "explanation": (
-                    "Floor supervisors constantly reroute work orders around tooling changeovers or breakdowns. "
-                    "When ERP schedules aren't updated, maintenance intervals and capacity plans go blind."
+                    "Floor supervisors constantly reroute production runs around allergen-aware changeovers or oven maintenance. "
+                    "When ERP schedules aren't updated, sanitation intervals and capacity plans go blind."
                 ),
-                "papers_compared": ["ERP Production Schedule", "Shop-Floor Work Order Completion"],
+                "papers_compared": ["ERP Production Schedule", "Production-Floor Batch Completion"],
             },
             {
                 "step": 2,
                 "title": "What LinePulse Detects",
                 "explanation": (
-                    "LinePulse compares planned machine cell IDs and target shift dates against actual execution logs, "
+                    "LinePulse compares planned oven/mixer line IDs and target shift dates against actual execution logs, "
                     "confirming customer SLA delivery while isolating routing changes."
                 ),
-                "papers_compared": ["Planned Cell ID vs Actual Cell ID", "Planned Date vs Completion Date"],
+                "papers_compared": ["Planned Line ID vs Actual Line ID", "Planned Date vs Completion Date"],
             },
             {
                 "step": 3,
@@ -295,33 +295,33 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
                     "LinePulse prepares a clean ERP routing update with zero customer billing penalty, saving "
                     "supervisors nearly an hour of manual status reconciliation per swap."
                 ),
-                "papers_compared": ["Synced ERP Routing", "Preventive Maintenance Accuracy"],
+                "papers_compared": ["Synced ERP Routing", "Sanitation & Maintenance Accuracy"],
             },
         ],
         sample_scenarios=[
             {
                 "scenario_id": "lp_cell_swap",
-                "title": "Emergency CNC Cell Reroute (Cell-01 to Cell-03)",
-                "customer": "Summit Hydraulics Ltd",
+                "title": "Emergency Oven Line Reroute (OVEN-LINE-01 to OVEN-LINE-03)",
+                "customer": "Maple Ridge Dairy",
                 "dispatch_ref": "SCH-2026-001",
                 "ticket_no": "WO-4411",
-                "scheduled_truck": "CNC-CELL-01",
-                "actual_truck": "CNC-CELL-03",
-                "expected_resolution": "Sync ERP Schedule SCH-2026-001 with Shop-Floor Log WO-4411 (CNC-CELL-03)",
+                "scheduled_truck": "OVEN-LINE-01",
+                "actual_truck": "OVEN-LINE-03",
+                "expected_resolution": "Sync ERP Schedule SCH-2026-001 with Floor Log WO-4411 (OVEN-LINE-03)",
             },
         ],
     ),
     "quality_shield": AgentDefinition(
         id="quality_shield",
-        name="QualityShield",
+        name="SafeBatch",
         code_name="QS-04",
         title="QC Inspection & Supplier NCR Arbitrator",
-        tagline="Turns days of supplier chargeback & customer RMA evidence gathering into one-click verified packets.",
+        tagline="Turns days of supplier chargeback & customer QA evidence gathering into one-click verified packets.",
         category="Quality & Compliance",
         color_theme="rose",
         icon_name="ShieldAlert",
         avatar_url="/agents/quality_shield.svg",
-        specialization="QC inspection certificates, receiving logs & NCR/RMA letter drafting",
+        specialization="QC inspection certificates, receiving logs & supplier NCR / QA letter drafting",
         reconciles_records=["invoice", "service_ticket", "load_record", "customer_account"],
         exception_types_handled=["customer_disputes", "rate_mismatch", "quantity_mismatch"],
         cost_savings_focus="Accelerates supplier defect chargebacks and protects customer accounts with certified QA proof.",
@@ -336,14 +336,14 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
             "active_status": "Online & Watching",
         },
         capabilities=[
-            "Multi-Record QC Evidence Compilation (Work Order + Scale Receipt + Inspection Log)",
+            "Multi-Record QC Evidence Compilation (Production Run + Scale Receipt + Inspection Log)",
             "Claim Legitimacy Verification Against Certified Plant Records",
             "Professional Supplier NCR / Customer QA Resolution Letter Drafting",
             "Fair Credit or Chargeback Recommendation for Manager Approval",
         ],
         simple_summary=(
             "When a supplier disputes a material shortage or a customer files a quality/billing inquiry, "
-            "QualityShield pulls the signed work order and certified receiving slip, verifies the claim, "
+            "SafeBatch pulls the signed production run and certified receiving slip, verifies the claim, "
             "and drafts the complete NCR or customer response letter in seconds."
         ),
         full_tutorial=[
@@ -360,16 +360,16 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
                 "step": 2,
                 "title": "Automated Evidence Assembly",
                 "explanation": (
-                    "QualityShield links the disputed invoice directly to the certified receiving slip and work order "
+                    "SafeBatch links the disputed invoice directly to the certified receiving slip and production run "
                     "to verify whether a credit, supplier chargeback, or affirmation applies."
                 ),
-                "papers_compared": ["Work Order Proof", "Certified Receiving Slip", "Claim Statement"],
+                "papers_compared": ["Production Run Proof", "Certified Receiving Slip", "Claim Statement"],
             },
             {
                 "step": 3,
                 "title": "Ready-to-Send Resolution Packet",
                 "explanation": (
-                    "QualityShield drafts the resolution letter with exact cited IDs and can export it straight to "
+                    "SafeBatch drafts the resolution letter with exact cited IDs and can export it straight to "
                     "Google Docs for manager review."
                 ),
                 "papers_compared": ["Formatted Google Doc / Letter", "Credit Adjustment"],
@@ -378,19 +378,19 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
         sample_scenarios=[
             {
                 "scenario_id": "qs_lot_shortage",
-                "title": "Raw Stock Shortage Chargeback ($140.00)",
-                "customer": "Apex Precision Metals",
-                "claim": "Vendor invoiced 6.8 tons of steel bar stock, but plant dock scale RCV-110 verified 4.0 tons.",
-                "verified_facts": "Work order WO-4410 logged 6.8 tons, certified receiving slip RCV-110 recorded 4.0 tons.",
+                "title": "Bulk Ingredient Shortage Chargeback ($140.00)",
+                "customer": "Prairie Gold Bakery Supply",
+                "claim": "Vendor invoiced 6.8 tons of bread flour, but plant dock scale RCV-110 verified 4.0 tons.",
+                "verified_facts": "Production run WO-4410 logged 6.8 tons, certified receiving slip RCV-110 recorded 4.0 tons.",
                 "verdict": "Claim Validated — Issue $140.00 Supplier Chargeback / Credit",
                 "recommended_action": "Issue $140.00 Credit Adjustment and send NCR notice citing RCV-110.",
             },
             {
                 "scenario_id": "qs_shipment_verified",
-                "title": "Customer Claims Short Delivery on Machined Brackets",
-                "customer": "Summit Hydraulics Ltd",
-                "claim": "Customer states batch was missing from Oct 14 shipment.",
-                "verified_facts": "Work order WO-4411 was QC-signed and dispatched via verified shipment log.",
+                "title": "Customer Claims Short Delivery on Brioche & Roll Lots",
+                "customer": "Maple Ridge Dairy",
+                "claim": "Customer states pallet batch was missing from Oct 14 refrigerated shipment.",
+                "verified_facts": "Production run WO-4411 was QA-signed and delivered via verified shipment log.",
                 "verdict": "Shipment Affirmed — Service & Quantity Verified",
                 "recommended_action": "Send QA affirmation packet with signed inspection log WO-4411.",
             },
@@ -428,7 +428,7 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
         ],
         simple_summary=(
             "Plant managers shouldn't spend Fridays stitching spreadsheets together. PlantBeacon gathers findings "
-            "from BOMGuard, CostSentry, LinePulse, and QualityShield, calculates exact cost and time savings, "
+            "from RecipeGuard, CostSentry, LinePulse, and SafeBatch, calculates exact cost and time savings, "
             "and publishes clean executive briefs to your Report Console, Google Docs, and Google Sheets."
         ),
         full_tutorial=[
@@ -436,17 +436,17 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
                 "step": 1,
                 "title": "Eliminating Manual Plant Reporting",
                 "explanation": (
-                    "Leadership needs instant visibility into supplier overcharges, scrap leaks, and schedule drifts "
+                    "Leadership needs instant visibility into supplier overcharges, yield loss leaks, and schedule drifts "
                     "without waiting days for finance and ops to merge CSVs."
                 ),
-                "papers_compared": ["Invoices, Work Orders, Receiving Slips, Schedules"],
+                "papers_compared": ["Invoices, Production Runs, Receiving Slips, Schedules"],
             },
             {
                 "step": 2,
                 "title": "Real-Time ROI Synthesis",
                 "explanation": (
-                    "PlantBeacon aggregates dollar savings recovered, at-risk spend remaining, manual hours eliminated, "
-                    "and reconciliation health across every production cell."
+                    "PlantBeacon aggregates dollar savings recovered, at-risk spend remaining, manual staff hours eliminated, "
+                    "and reconciliation health across every mixer, oven, and packaging line."
                 ),
                 "papers_compared": ["Plant Record Totals", "Exception Breakdown", "Hours Saved Benchmarks"],
             },
@@ -476,7 +476,7 @@ AGENTS_REGISTRY: dict[str, AgentDefinition] = {
 
 
 def get_all_agents() -> list[dict[str, Any]]:
-    """Return serialized list of all 5 manufacturing swarm agent definitions."""
+    """Return serialized list of all 5 food production swarm agent definitions."""
     from agentic.app.agents.swarm_chat import AGENT_STUDIO_PROFILES
 
     return [

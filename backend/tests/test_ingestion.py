@@ -4,8 +4,8 @@ import io
 def test_csv_preview_and_column_inference(client, auth_headers):
     csv_data = (
         "ticket_no,account_name,job_date,tons,unit_price,total\n"
-        "TKT-101,Apex Industries,2026-10-15,10.5,85.00,892.50\n"
-        "TKT-102,Apex Industries,2026-10-16,8.0,85.00,680.00\n"
+        "TKT-101,Prairie Gold Flour Mills,2026-10-15,10.5,85.00,892.50\n"
+        "TKT-102,Prairie Gold Flour Mills,2026-10-16,8.0,85.00,680.00\n"
     )
     files = {"file": ("tickets.csv", io.BytesIO(csv_data.encode("utf-8")), "text/csv")}
     res = client.post(

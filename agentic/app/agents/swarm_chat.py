@@ -1,9 +1,9 @@
-"""Manufacturing Operations Swarm Live Chat powered by Google Antigravity SDK.
+"""Food Production Operations Swarm Live Chat powered by Google Antigravity SDK.
 
-Provides natural, operations-grounded dialogue across the 5 manufacturing agents using:
+Provides natural, operations-grounded dialogue across the 5 food production agents using:
 1. Google Antigravity SDK (Agent + LocalAgentConfig + tenant-scoped tools + safe policies)
 2. Direct Read-Only DB Query Fallback when running offline or in mock mode
-3. Helpful Manufacturing Operations Specialist Fallback
+3. Helpful Food Production Operations Specialist Fallback
 """
 
 from __future__ import annotations
@@ -24,24 +24,24 @@ logger = logging.getLogger("antigravity_chat")
 
 AGENT_STUDIO_PROFILES: dict[str, dict[str, Any]] = {
     "bom_guard": {
-        "agent_name": "BOMGuard",
-        "name": "BOMGuard",
-        "nickname": "Materials Agent",
-        "title": "Material & BOM Variance Auditor",
+        "agent_name": "RecipeGuard",
+        "name": "RecipeGuard",
+        "nickname": "Ingredients Agent",
+        "title": "Ingredient, Receiving & Recipe Variance Auditor",
         "color": "emerald",
         "primary_emoji": "⚖️",
-        "catchphrase": "Weighed every coil & resin drum on Dock #2 — zero short-ships slip past receiving!",
-        "wave_quip": "Scales calibrated! Ready to double-check raw material weights anytime.",
-        "current_live_action": "Auditing receiving dock scale weights against raw material purchase orders...",
+        "catchphrase": "Weighed every flour pallet & butter tote on Dock #2 — zero short-ships slip past receiving!",
+        "wave_quip": "Scales calibrated! Ready to double-check raw ingredient weights anytime.",
+        "current_live_action": "Auditing receiving dock scale weights against bulk ingredient purchase orders...",
         "linked_systems": [
             "Receiving Dock Floor Scales",
-            "ERP Bill of Materials (BOM)",
+            "ERP Recipe & Formulation Ledger",
             "Google Sheets Receiving Log",
         ],
         "human_role": (
-            "Materials & BOM Variance Specialist (BOMGuard). I audit receiving "
-            "dock scale tickets against supplier PO quantities and BOM material issues to catch short-shipments "
-            "and material scrap variance early."
+            "Ingredient & Recipe Variance Specialist (RecipeGuard). I audit receiving "
+            "dock scale slips against supplier PO quantities and recipe ingredient issues to catch short-shipments "
+            "and ingredient yield loss variance early."
         ),
         "personality": "Observant, practical, and sharp — keeps receiving dock scales honest with zero fuss.",
     },
@@ -54,7 +54,7 @@ AGENT_STUDIO_PROFILES: dict[str, dict[str, Any]] = {
         "primary_emoji": "💰",
         "catchphrase": "Checking every PO rate and invoice line closely so margins stay healthy!",
         "wave_quip": "Ready to audit invoices and catch duplicate bills or quiet vendor price creep.",
-        "current_live_action": "Comparing supplier invoices against contracted PO unit prices and work orders...",
+        "current_live_action": "Comparing supplier invoices against contracted PO unit prices and production runs...",
         "linked_systems": [
             "Accounts Payable / ERP Ledger",
             "Supplier Contract Price Book",
@@ -62,7 +62,7 @@ AGENT_STUDIO_PROFILES: dict[str, dict[str, Any]] = {
         ],
         "human_role": (
             "Procurement & Revenue Assurance Auditor (CostSentry). I perform 3-way matching across Purchase Orders, "
-            "work orders, and invoices to stop vendor price creep, duplicate invoices, and unbilled production batches."
+            "production runs, and invoices to stop vendor price creep, duplicate invoices, and unbilled production batches."
         ),
         "personality": "Sharp with numbers and relentlessly thorough about protecting plant margins.",
     },
@@ -70,26 +70,26 @@ AGENT_STUDIO_PROFILES: dict[str, dict[str, Any]] = {
         "agent_name": "LinePulse",
         "name": "LinePulse",
         "nickname": "Schedule Agent",
-        "title": "Production Schedule & Machine Cell Coordinator",
+        "title": "Production Schedule & Oven/Mixer Line Coordinator",
         "color": "blue",
         "primary_emoji": "⚙️",
-        "catchphrase": "Keeping ERP schedules, CNC cells, and shift execution humming smoothly in sync!",
-        "wave_quip": "Telemetry aligned — CNC cells and shift handoffs are synced cleanly.",
-        "current_live_action": "Checking shop-floor work order routing against planned CNC machine cell schedules...",
+        "catchphrase": "Keeping ERP schedules, mixers, ovens, and shift execution humming smoothly in sync!",
+        "wave_quip": "Telemetry aligned — oven lines and shift handoffs are synced cleanly.",
+        "current_live_action": "Checking production-floor batch routing against planned oven and packaging line schedules...",
         "linked_systems": [
             "ERP Production Scheduling",
-            "MES / CNC Cell Telemetry",
-            "Preventive Maintenance Log",
+            "MES / Oven & Mixer Line Telemetry",
+            "Sanitation & Maintenance Log",
         ],
         "human_role": (
-            "Production Scheduling & Shop-Floor Coordinator (LinePulse). I track machine cell reassignments, shift drift, "
-            "and work order completion logs so ERP schedules and shop capacity stay aligned."
+            "Production Scheduling & Floor Coordinator (LinePulse). I track oven and mixer line reassignments, allergen changeover drift, "
+            "and batch completion logs so ERP schedules and plant capacity stay aligned."
         ),
         "personality": "Practical, responsive, and clear — keeps floor shifts and office plans talking together.",
     },
     "quality_shield": {
-        "agent_name": "QualityShield",
-        "name": "QualityShield",
+        "agent_name": "SafeBatch",
+        "name": "SafeBatch",
         "nickname": "Quality Agent",
         "title": "QC Inspection & Supplier NCR Arbitrator",
         "color": "rose",
@@ -103,8 +103,8 @@ AGENT_STUDIO_PROFILES: dict[str, dict[str, Any]] = {
             "Google Docs NCR Templates",
         ],
         "human_role": (
-            "Quality & Supplier Claims Specialist (QualityShield). I verify disputed lots against certified receiving slips and "
-            "signed work orders, and draft evidence-backed Supplier NCRs or customer QA letters."
+            "Quality & Supplier Claims Specialist (SafeBatch). I verify disputed lots against certified receiving slips and "
+            "signed production runs, and draft evidence-backed Supplier NCRs or customer QA letters."
         ),
         "personality": "Calm and methodical — turns half-day paperwork chases into ready-to-send claim proof.",
     },
@@ -124,8 +124,8 @@ AGENT_STUDIO_PROFILES: dict[str, dict[str, Any]] = {
             "Google Sheets Savings Ledger",
         ],
         "human_role": (
-            "Plant Operations & ROI Analyst (PlantBeacon). I roll up findings across all manufacturing cells to track "
-            "recovered dollars, manual hours saved, and reconciliation health scores."
+            "Plant Operations & ROI Analyst (PlantBeacon). I roll up findings across all bakery and food production lines to track "
+            "recovered dollars, manual staff hours saved, and reconciliation health scores."
         ),
         "personality": "Clear, concise, and strategic — zero fluff, just verified dollars and hours saved.",
     },
@@ -141,7 +141,7 @@ def get_llm_status() -> dict[str, Any]:
 def _build_system_prompt(profile: dict[str, Any], has_tools: bool) -> str:
     data_rules = (
         "LIVE PLANT DATABASE & CONNECTOR ACCESS:\n"
-        "You have read-only access to the plant operations database (POs, work orders, receiving slips, "
+        "You have read-only access to the plant operations database (POs, production runs, receiving slips, "
         "invoices, open issues, pending approvals, documents, connected Google Sheets/Docs).\n"
         "- When asked about live numbers, counts, dollar savings, specific vendors/customers, orders, "
         "or approvals, call the provided tools first and base your answer strictly on tool output.\n"
@@ -152,7 +152,7 @@ def _build_system_prompt(profile: dict[str, Any], has_tools: bool) -> str:
     )
     return (
         f"You are {profile['agent_name']} (friendly teammate nickname: {profile.get('nickname', profile['agent_name'])}), "
-        f"the {profile['title']} on a manufacturing operations team.\n\n"
+        f"the {profile['title']} on a food production operations team.\n\n"
         f"ROLE:\n{profile['human_role']}\n"
         f"Connected systems: {', '.join(profile['linked_systems'])}\n\n"
         f"{data_rules}"
@@ -231,7 +231,7 @@ def _offline_data_answer(data_tools: Any, message: str) -> str | None:
             if not res["count"]:
                 return "I couldn't find any matching operational issues."
             label = f"{status} " if status else ""
-            lines = [f"Here are the top {label}manufacturing issues by dollar impact:"]
+            lines = [f"Here are the top {label}food production issues by dollar impact:"]
             for e in res["exceptions"]:
                 lines.append(
                     f"- {e['title']} — {_fmt_money(e['discrepancy_amount'])} · {e['severity']} · {e['status']}"
@@ -315,7 +315,7 @@ def _generate_deterministic_chat_response(
             "funny_action": "",
             "response": (
                 f"{profile['human_role']}\n\n"
-                "You can ask me to summarize open plant cost savings, inspect a specific work order or invoice, "
+                "You can ask me to summarize open plant cost savings, inspect a specific production run or invoice, "
                 "or wire me into a custom workflow in the Drag & Drop Swarm Builder."
             ),
             "linked_systems_active": profile["linked_systems"],
@@ -332,11 +332,11 @@ def _generate_deterministic_chat_response(
             "avatar_mood": "happy",
             "funny_action": "",
             "response": (
-                "Here is your 5-agent Manufacturing Operations Swarm (powered by Google Antigravity SDK):\n\n"
-                "- **BOMGuard (BG-01)**: Audits raw material receiving weights vs POs & BOMs.\n"
-                "- **CostSentry (CS-02)**: 3-way PO, work order, and invoice cost auditor.\n"
-                "- **LinePulse (LP-03)**: Keeps ERP schedules synced with shop-floor CNC cells.\n"
-                "- **QualityShield (QS-04)**: Handles QC defects, supplier NCRs, and dispute evidence.\n"
+                "Here is your 5-agent Food Production Operations Swarm (powered by Google Antigravity SDK):\n\n"
+                "- **RecipeGuard (BG-01)**: Audits raw ingredient receiving weights vs POs & recipes.\n"
+                "- **CostSentry (CS-02)**: 3-way PO, production run, and invoice cost auditor.\n"
+                "- **LinePulse (LP-03)**: Keeps ERP schedules synced with production-floor ovens and lines.\n"
+                "- **SafeBatch (QS-04)**: Handles QC defects, supplier NCRs, and dispute evidence.\n"
                 "- **PlantBeacon (PB-05)**: Tracks dollar savings, hours saved, and syncs to Google Docs & Sheets."
             ),
             "linked_systems_active": profile["linked_systems"],
@@ -353,7 +353,7 @@ def _generate_deterministic_chat_response(
         "funny_action": "",
         "response": (
             f"I'm actively monitoring {', '.join(profile['linked_systems'][:2])}. "
-            "Ask me for an operations summary, open cost savings, pending approvals, or a specific PO/work order."
+            "Ask me for an operations summary, open cost savings, pending approvals, or a specific PO/production run."
         ),
         "linked_systems_active": profile["linked_systems"],
         "ai_provider": "Google Antigravity SDK (Grounded)",

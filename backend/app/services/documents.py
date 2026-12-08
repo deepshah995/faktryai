@@ -55,7 +55,7 @@ class DocumentExtractionAdapter:
             logger.warning(f"Text decoding warning for {filename}: {e}")
             text = f"Decoded binary stream of {len(content)} bytes."
 
-        # Field extraction patterns for Invoices and Tickets
+        # Field extraction patterns for Invoices, POs, and Receiving Slips
         inv_match = re.search(r"(?:Invoice|Inv)[#:\s]*([A-Z0-9\-_]+)", text, re.IGNORECASE)
         if inv_match:
             metadata["fields"]["invoice_number"] = inv_match.group(1).strip()

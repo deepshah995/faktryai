@@ -62,10 +62,10 @@ export function SettingsView() {
 
             <div>
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Certified Scale Weight Tolerance (Tons)
+                Certified Scale Weight Tolerance (lbs)
               </label>
               <p className="text-[11px] text-slate-500 mb-1">
-                Discrepancy threshold between billed tonnage and scale weight.
+                Discrepancy threshold between billed ingredient weight and dock scale weight.
               </p>
               <input
                 type="number"

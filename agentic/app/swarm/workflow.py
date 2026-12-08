@@ -39,7 +39,7 @@ def _evidence_retrieval(state: InvestigationState) -> dict[str, Any]:
             )
         elif rec_type == "service_ticket":
             relevance = (
-                f"PO / Work Order recording {float(rec.get('quantity') or 0):,.2f} "
+                f"PO / Production Run recording {float(rec.get('quantity') or 0):,.2f} "
                 f"{rec.get('unit') or ''} at ${float(rec.get('rate') or 0):,.2f}."
             )
         elif rec_type == "load_record":
@@ -49,11 +49,11 @@ def _evidence_retrieval(state: InvestigationState) -> dict[str, Any]:
             )
         elif rec_type == "dispatch_record":
             relevance = (
-                f"ERP production schedule assigning machine cell on "
+                f"ERP production schedule assigning oven/mixer line on "
                 f"{rec.get('service_date') or 'unspecified date'}."
             )
         else:
-            relevance = f"Manufacturing operational record {rec.get('external_reference')}."
+            relevance = f"Food production operational record {rec.get('external_reference')}."
 
         evidence_items.append(build_grounded_evidence_from_record(rec, relevance))
 

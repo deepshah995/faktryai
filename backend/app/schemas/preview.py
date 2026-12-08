@@ -24,7 +24,7 @@ class ProspectPreviewFinding(BaseModel):
 class ProspectPreviewCreate(BaseModel):
     domain: str = Field(min_length=3, max_length=255)
     company_name: str = Field(min_length=1, max_length=255)
-    subsector: str = Field(default="Precision Manufacturing", max_length=255)
+    subsector: str = Field(default="Food & Beverage Manufacturing", max_length=255)
     location: str = Field(default="North America", max_length=255)
     observed_signals: list[str] = Field(default_factory=list, max_length=12)
     top_opportunities: list[str] = Field(default_factory=list, max_length=12)

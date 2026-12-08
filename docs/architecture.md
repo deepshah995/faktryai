@@ -1,8 +1,8 @@
-# Architecture Guide — Manufacturing Operations Swarm
+# Architecture Guide — Food Manufacturing Operations Swarm
 
 ## Overview
 
-**Faktry AI Manufacturing Operations Swarm** helps discrete and process manufacturers eliminate hidden margin leaks and manual spreadsheet reconciliation. It monitors Purchase Orders, receiving dock scale tickets, CNC/shop-floor work orders, production schedules, and supplier/customer invoices inside a strict multi-tenant architecture.
+**Faktry AI Food Manufacturing Operations Swarm** helps commercial bakeries and food producers eliminate hidden margin leaks, ingredient shrinkage, and manual spreadsheet reconciliation. It monitors Purchase Orders, receiving dock scale slips, plant-floor batch runs, oven/mixer line schedules (including allergen-aware changeovers), CFIA SFCR / HACCP QA documentation, and supplier/customer invoices inside a strict multi-tenant architecture.
 
 ## System Topology
 
@@ -13,13 +13,13 @@ flowchart LR
     API -->|Execute DAG / Chat / Investigate| SDK["Google Antigravity SDK Worker<br/>(agentic/app/swarm/sdk_runtime.py)"]
     SDK -->|Fail-Closed Policies| TOOLS["Tenant-Scoped OperationsDataTools"]
     TOOLS --> DB
-    API -->|Import / Export| APPS["Google Sheets · Google Docs · ERP · Slack"]
+    API -->|Import / Export| APPS["Google Sheets · Google Docs · Fishbowl / NetSuite / QuickBooks · Slack"]
 ```
 
 ## Google Antigravity SDK Layer (`agentic/`)
 
 - **SDK Runtime (`agentic/app/swarm/sdk_runtime.py`)**: Configures `LocalAgentConfig` using `DEFAULT_MODEL` (`gemini-4-hydrogen`), strict least-privilege tool policies (`policy.deny_all()` + explicit `policy.allow(...)` allowlist), `hooks` telemetry instrumentation, structured Pydantic `response_schema`, and deterministic fallbacks when `GEMINI_API_KEY` is absent or running offline.
-- **Swarm Investigation Workflow (`agentic/app/swarm/workflow.py`)**: Executes evidence lookup, mathematical discrepancy calculation, and proposal synthesis.
+- **Swarm Investigation Workflow (`agentic/app/swarm/workflow.py`)**: Executes evidence lookup, mathematical discrepancy calculation, and proposal synthesis across the 5 food-manufacturing agents (**RecipeGuard**, **CostSentry**, **LinePulse**, **SafeBatch**, and **PlantBeacon**).
 - **Visual Swarm Workflow DAG Runner (`execute_swarm_workflow_dag`)**: Topologically executes user-customized Drag & Drop workflows (`connector_input` -> `agent` -> `approval_gate` -> `connector_output`) and computes exact cost savings (`total_cost_savings_usd`) and time saved (`total_time_saved_minutes`).
 
 ## Multi-Tenant Data & Security Boundaries

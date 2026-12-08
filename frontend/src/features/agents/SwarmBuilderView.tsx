@@ -78,8 +78,8 @@ const PALETTE_ITEMS: PaletteItem[] = [
   {
     kind: "connector_input",
     ref_id: "erp_database",
-    label: "Manufacturing ERP",
-    subtitle: "Sync invoices & work orders",
+    label: "Food Manufacturing ERP",
+    subtitle: "Sync invoices & production runs",
     group: "Inputs",
     defaultConfig: { connector_type: "erp_database" },
   },
@@ -87,8 +87,8 @@ const PALETTE_ITEMS: PaletteItem[] = [
     kind: "agent",
     ref_id: "bom_guard",
     agent_id: "bom_guard",
-    label: "BOMGuard (BG-01)",
-    subtitle: "Receiving & BOM weight audit",
+    label: "RecipeGuard (BG-01)",
+    subtitle: "Receiving & Recipe weight audit",
     group: "Swarm Agents",
     defaultConfig: { tolerance_pct: 0.5 },
   },
@@ -106,7 +106,7 @@ const PALETTE_ITEMS: PaletteItem[] = [
     ref_id: "line_pulse",
     agent_id: "line_pulse",
     label: "LinePulse (LP-03)",
-    subtitle: "Machine cell & shift sync",
+    subtitle: "Oven line & shift sync",
     group: "Swarm Agents",
     defaultConfig: { monitor_cnc_drift: true },
   },
@@ -114,8 +114,8 @@ const PALETTE_ITEMS: PaletteItem[] = [
     kind: "agent",
     ref_id: "quality_shield",
     agent_id: "quality_shield",
-    label: "QualityShield (QS-04)",
-    subtitle: "QC inspection & NCR draft",
+    label: "SafeBatch (QS-04)",
+    subtitle: "QA inspection & NCR draft",
     group: "Swarm Agents",
     defaultConfig: { draft_ncr_notice: true },
   },
@@ -722,15 +722,15 @@ export function SwarmBuilderView({
       setSelectedNodeId("n-bp-in");
     } else {
       setWfName("Receiving Weight & Quality NCR Swarm");
-      setWfDesc("Checks plant receiving weights with BOMGuard, triggers QualityShield NCR review, and exports savings CSV.");
+      setWfDesc("Checks plant receiving weights with RecipeGuard, triggers SafeBatch supplier non-conformance (NCR) review, and exports savings CSV.");
       setWfCategory("quality");
       setNodes([
         {
           id: "n-rq-in",
           kind: "connector_input",
           ref_id: "erp_database",
-          label: "Manufacturing ERP",
-          subtitle: "Receiving & work orders",
+          label: "Food Manufacturing ERP",
+          subtitle: "Receiving & production runs",
           x: 50,
           y: 220,
           config: { connector_type: "erp_database", record_type: "all" },
@@ -740,7 +740,7 @@ export function SwarmBuilderView({
           kind: "agent",
           ref_id: "bom_guard",
           agent_id: "bom_guard",
-          label: "BOMGuard (BG-01)",
+          label: "RecipeGuard (BG-01)",
           subtitle: "Weight & yield check",
           x: 410,
           y: 220,
@@ -751,7 +751,7 @@ export function SwarmBuilderView({
           kind: "agent",
           ref_id: "quality_shield",
           agent_id: "quality_shield",
-          label: "QualityShield (QS-04)",
+          label: "SafeBatch (QS-04)",
           subtitle: "Draft NCR dispute",
           x: 770,
           y: 220,
@@ -1490,10 +1490,10 @@ export function SwarmBuilderView({
                 setSelectedEdgeId(null);
                 setShowInspector(false);
               }}
-              className="relative flex-1 min-w-0 h-full overflow-auto bg-[#f8fafc] select-none"
+              className="relative flex-1 min-w-0 h-full overflow-auto bg-[#fdf9f2] select-none"
               style={{
                 backgroundImage:
-                  "radial-gradient(#cbd5e1 1px, transparent 1px)",
+                  "radial-gradient(#d6c9b6 1px, transparent 1px)",
                 backgroundSize: `${Math.round(20 * canvasZoom)}px ${Math.round(20 * canvasZoom)}px`,
               }}
             >
@@ -1528,7 +1528,7 @@ export function SwarmBuilderView({
                     markerHeight="6"
                     orient="auto-start-reverse"
                   >
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#78716c" />
                   </marker>
                   <marker
                     id="arrow-emerald"
@@ -1539,7 +1539,7 @@ export function SwarmBuilderView({
                     markerHeight="6"
                     orient="auto-start-reverse"
                   >
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#5d7e2d" />
                   </marker>
                   <marker
                     id="arrow-muted"
@@ -1550,7 +1550,7 @@ export function SwarmBuilderView({
                     markerHeight="6"
                     orient="auto-start-reverse"
                   >
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#cbd5e1" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d6c9b6" />
                   </marker>
                 </defs>
 
@@ -1571,12 +1571,12 @@ export function SwarmBuilderView({
                   const isSkipped = trace?.triggered === false;
 
                   const stroke = isEdgeSel
-                    ? "#0f172a"
+                    ? "#2b1d12"
                     : isTriggered
-                      ? "#059669"
+                      ? "#5d7e2d"
                       : isSkipped
-                        ? "#cbd5e1"
-                        : "#64748b";
+                        ? "#d6c9b6"
+                        : "#78716c";
                   const marker = isEdgeSel
                     ? "url(#arrow-slate)"
                     : isTriggered
@@ -1607,12 +1607,12 @@ export function SwarmBuilderView({
                     <path
                       d={`M ${draftWire.x1} ${draftWire.y1} C ${draftWire.x1 + Math.max(50, Math.abs(draftWire.x2 - draftWire.x1) * 0.45)} ${draftWire.y1}, ${draftWire.x2 - Math.max(50, Math.abs(draftWire.x2 - draftWire.x1) * 0.45)} ${draftWire.y2}, ${draftWire.x2} ${draftWire.y2}`}
                       fill="none"
-                      stroke="#059669"
+                      stroke="#5d7e2d"
                       strokeWidth={2.5}
                       strokeDasharray="6 4"
                       markerEnd="url(#arrow-emerald)"
                     />
-                    <circle cx={draftWire.x2} cy={draftWire.y2} r={4.5} fill="#059669" />
+                    <circle cx={draftWire.x2} cy={draftWire.y2} r={4.5} fill="#5d7e2d" />
                   </g>
                 )}
               </svg>
@@ -1992,8 +1992,8 @@ export function SwarmBuilderView({
                       }}
                       className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-emerald-600"
                     >
-                      <option value="all">All Manufacturing Records</option>
-                      <option value="service_ticket">Purchase Orders &amp; Work Tickets</option>
+                      <option value="all">All Food Plant Records</option>
+                      <option value="service_ticket">Ingredient POs &amp; Production Runs</option>
                       <option value="load_record">Receiving Slips &amp; Weigh-Ins</option>
                       <option value="invoice">Supplier Invoices</option>
                       <option value="dispatch_record">Production Shift Schedules</option>

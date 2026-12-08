@@ -51,12 +51,12 @@ class ReconciliationRules:
             diff = round(inv_amt - expected_amt, 2)
             if abs(diff) > cls.RATE_TOLERANCE_USD:
                 cust = invoice_record.get("customer_reference") or ticket_record.get("customer_reference") or "Unknown"
-                title = f"Invoice vs Ticket Amount Mismatch ({cust}): {invoice_record.get('external_reference')} / {ticket_record.get('external_reference')}"
+                title = f"Invoice vs PO / Production Run Amount Mismatch ({cust}): {invoice_record.get('external_reference')} / {ticket_record.get('external_reference')}"
                 desc = (
                     f"Invoice {invoice_record.get('external_reference')} bills ${inv_amt:.2f}, "
-                    f"but Service Ticket {ticket_record.get('external_reference')} recorded amount is "
+                    f"but Production Run / PO {ticket_record.get('external_reference')} recorded amount is "
                     f"${expected_amt:.2f} (diff: ${diff:+.2f}). "
-                    f"Ticket details: rate=${ticket_rate or 0:.2f}, qty={ticket_qty or 0:.2f} {ticket_record.get('unit') or ''}."
+                    f"Run details: rate=${ticket_rate or 0:.2f}, qty={ticket_qty or 0:.2f} {ticket_record.get('unit') or ''}."
                 )
                 severity = calculate_severity(diff, "rate_mismatch")
                 return DetectedExceptionData(
@@ -91,7 +91,7 @@ class ReconciliationRules:
                 )
                 desc = (
                     f"Billed/Recorded quantity on {ticket_or_invoice.get('external_reference')} is {billed_qty:.2f} "
-                    f"{ticket_or_invoice.get('unit') or 'units'}, but scale/load ticket "
+                    f"{ticket_or_invoice.get('unit') or 'units'}, but receiving scale slip "
                     f"{scale_or_dispatch.get('external_reference')} logged {actual_qty:.2f} "
                     f"{scale_or_dispatch.get('unit') or 'units'} (diff: {qty_diff:+.2f}). "
                     f"Estimated financial variance: ${financial_impact:+.2f}."
@@ -123,17 +123,17 @@ class ReconciliationRules:
             disp_str = str(disp_date)[:10]
             tkt_str = str(tkt_date)[:10]
             if disp_str != tkt_str:
-                discrepancies.append(f"Date mismatch: Dispatched {disp_str} vs Ticket {tkt_str}")
+                discrepancies.append(f"Date mismatch: Scheduled {disp_str} vs Floor Run {tkt_str}")
 
         disp_meta = dispatch_record.get("normalized_data") or {}
         tkt_meta = ticket_record.get("normalized_data") or {}
 
         if disp_meta.get("truck_id") and tkt_meta.get("truck_id") and disp_meta["truck_id"] != tkt_meta["truck_id"]:
-            discrepancies.append(f"Truck ID mismatch: Dispatched {disp_meta['truck_id']} vs Ticket {tkt_meta['truck_id']}")
+            discrepancies.append(f"Line / Equipment mismatch: Scheduled {disp_meta['truck_id']} vs Floor Run {tkt_meta['truck_id']}")
 
         if discrepancies:
-            title = f"Dispatch vs Ticket Discrepancy: {dispatch_record.get('external_reference')} / {ticket_record.get('external_reference')}"
-            desc = f"Operational disagreement between dispatch log and field ticket: {'; '.join(discrepancies)}."
+            title = f"Schedule vs Production Run Discrepancy: {dispatch_record.get('external_reference')} / {ticket_record.get('external_reference')}"
+            desc = f"Operational disagreement between ERP schedule and production-floor log: {'; '.join(discrepancies)}."
             return DetectedExceptionData(
                 exception_type="dispatch_discrepancy",
                 title=title,

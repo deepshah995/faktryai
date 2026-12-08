@@ -75,8 +75,8 @@ def test_plant_beacon_report_and_quality_shield_dispute(client, auth_headers):
     dispute_res = client.post(
         "/api/agents/quality_shield/resolve",
         json={
-            "customer_name": "Apex Construction & Metals",
-            "dispute_claim": "Raw steel bar delivery on PO-4401 was overbilled vs contracted rate.",
+            "customer_name": "Prairie Gold Flour Mills",
+            "dispute_claim": "Bread flour delivery on PO-4401 was overbilled vs contracted rate.",
             "disputed_invoice_ref": "INV-9021",
             "disputed_amount": 900.0,
         },

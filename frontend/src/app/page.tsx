@@ -183,7 +183,7 @@ export default function Home() {
   const openExceptionsCount = exceptions.filter((e) => e.status === "open" || e.status === "awaiting_approval").length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8fafc]">
+    <div className="flex min-h-screen flex-col bg-[#fdf9f2]">
       <Navbar 
         onRefresh={loadData}
         onStartTour={() => setIsWelcomeModalOpen(true)}

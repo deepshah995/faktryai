@@ -82,7 +82,7 @@ export function ExceptionListView({
   const getAssignedAgent = (type: ExceptionType) => {
     switch (type) {
       case "quantity_mismatch":
-        return { name: "BOMGuard", code: "BG-01", badge: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" };
+        return { name: "RecipeGuard", code: "BG-01", badge: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" };
       case "dispatch_discrepancy":
         return { name: "LinePulse", code: "LP-03", badge: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-800" };
       case "rate_mismatch":
@@ -103,7 +103,7 @@ export function ExceptionListView({
           <input
             id="search-exceptions"
             type="text"
-            placeholder="Search exceptions by customer, ticket, or reference..."
+            placeholder="Search exceptions by supplier, batch, or reference..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-4 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
@@ -149,7 +149,7 @@ export function ExceptionListView({
             <option value="all">All Problem Types</option>
             <option value="rate_mismatch">Wrong Price or Rate</option>
             <option value="quantity_mismatch">Weight or Quantity Difference</option>
-            <option value="unbilled_job">Job Not Billed</option>
+            <option value="unbilled_job">Production Run Not Billed</option>
             <option value="duplicate_billing">Billed Twice</option>
             <option value="dispatch_discrepancy">Schedule Difference</option>
           </select>

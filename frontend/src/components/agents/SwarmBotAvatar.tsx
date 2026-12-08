@@ -7,11 +7,11 @@ export function FaktryLogo({ className = "h-5 w-6" }: { className?: string }) {
     <svg viewBox="0 0 136 116" className={className} fill="none" aria-hidden="true">
       <path
         d="M 45 1 L 135 1 L 116 28 Q 111 34 103 34 L 32 34 Q 16 34 1 39 C 6 30 16 14 27 6 C 34 2 40 1 45 1 Z"
-        fill="#0F172A"
+        fill="#2b1d12"
       />
       <path
         d="M 33 51 L 101 51 L 83 75 Q 79 80 73 80 L 36 80 L 1 114 L 1 78 C 1 68 12 56 24 52 C 28 51 31 51 33 51 Z"
-        fill="#0F172A"
+        fill="#C2641C"
       />
     </svg>
   );
@@ -77,8 +77,8 @@ export const AGENT_COMPANION_META: Record<
 > = {
   bom_guard: {
     nickname: "Materials Agent",
-    roleTag: "Scale & BOM Watch",
-    greeting: "Weighed every coil & resin drum on Dock #2 — zero short-ships slip past receiving!",
+    roleTag: "Scale & Recipe Watch",
+    greeting: "Weighed every flour tote & butter pallet on Dock #2 — zero short-ships slip past receiving!",
     quipOnWave: "Scales calibrated to +/-0.1 lb and ready to audit!",
   },
   cost_sentry: {
@@ -89,15 +89,15 @@ export const AGENT_COMPANION_META: Record<
   },
   line_pulse: {
     nickname: "Schedule Agent",
-    roleTag: "Shop-Floor Coordinator",
-    greeting: "Keeping CNC cells, tooling changeovers, and ERP schedules humming in sync!",
-    quipOnWave: "Shift telemetry synced and machine cells running smoothly!",
+    roleTag: "Production Line Coordinator",
+    greeting: "Keeping bakery lines, allergen washdowns, and ERP schedules humming in sync!",
+    quipOnWave: "Shift telemetry synced and oven lines running smoothly!",
   },
   quality_shield: {
     nickname: "Quality Agent",
-    roleTag: "QC & NCR Specialist",
-    greeting: "Turning scattered inspection slips into clean supplier NCRs in seconds!",
-    quipOnWave: "Inspection certificates backed up and ready for review!",
+    roleTag: "QA & Lot Release Specialist",
+    greeting: "Turning scattered QC slips into clean supplier non-conformances (NCRs) in seconds!",
+    quipOnWave: "QA certificates of analysis backed up and ready for review!",
   },
   plant_beacon: {
     nickname: "Summary Agent",
@@ -149,12 +149,12 @@ export function SwarmBotAvatar({
     { body: string; bodyLight: string; stroke: string; glow: string; cheek: string; eye: string }
   > = {
     bom_guard: {
-      body: "#10b981",
+      body: "#74993a",
       bodyLight: "#d1fae5",
       stroke: "#047857",
       glow: "#6ee7b7",
       cheek: "#fda4af",
-      eye: "#34d399",
+      eye: "#8eb64b",
     },
     cost_sentry: {
       body: "#f59e0b",
@@ -165,12 +165,12 @@ export function SwarmBotAvatar({
       eye: "#fbbf24",
     },
     line_pulse: {
-      body: "#3b82f6",
-      bodyLight: "#dbeafe",
+      body: "#f97316",
+      bodyLight: "#fde7c8",
       stroke: "#1d4ed8",
       glow: "#93c5fd",
       cheek: "#f9a8d4",
-      eye: "#38bdf8",
+      eye: "#fbbf24",
     },
     quality_shield: {
       body: "#f43f5e",
@@ -237,9 +237,9 @@ export function SwarmBotAvatar({
           <g>
             {/* Cute twin sensor ears */}
             <line x1="36" y1="27" x2="29" y2="13" stroke={t.stroke} strokeWidth="3" strokeLinecap="round" />
-            <circle cx="28" cy="11" r="4" fill="#38bdf8" />
+            <circle cx="28" cy="11" r="4" fill="#fbbf24" />
             <line x1="64" y1="27" x2="71" y2="13" stroke={t.stroke} strokeWidth="3" strokeLinecap="round" />
-            <circle cx="72" cy="11" r="4" fill="#38bdf8" />
+            <circle cx="72" cy="11" r="4" fill="#fbbf24" />
           </g>
         )}
 
@@ -303,7 +303,7 @@ export function SwarmBotAvatar({
           width="48"
           height="24"
           rx="11"
-          fill="#0f172a"
+          fill="#2b1d12"
           stroke={t.body}
           strokeWidth="2"
         />
@@ -405,7 +405,7 @@ export function SwarmBotAvatar({
         )}
         {id === "plant_beacon" && (
           <g>
-            <rect x="38" y="79" width="4" height="4" rx="1" fill="#34d399" />
+            <rect x="38" y="79" width="4" height="4" rx="1" fill="#8eb64b" />
             <rect x="44" y="76" width="4" height="7" rx="1" fill="#60a5fa" />
             <rect x="50" y="73" width="4" height="10" rx="1" fill="#818cf8" />
             <rect x="56" y="75" width="4" height="8" rx="1" fill="#f472b6" />

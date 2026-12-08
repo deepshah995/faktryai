@@ -11,7 +11,7 @@ export default function NewWorkflowPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc]">
+    <div className="min-h-screen flex flex-col bg-[#fdf9f2]">
       {/* Dedicated Full-Width Studio Header */}
       <header className="h-16 border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
         <div className="flex items-center gap-3 min-w-0">
@@ -54,7 +54,7 @@ export default function NewWorkflowPage() {
           </Link>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Apex Precision Mfg
+            Harvest Hearth Foods
           </span>
         </div>
       </header>

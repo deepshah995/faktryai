@@ -132,7 +132,7 @@ export function AgentWorkbench({
           {selectedAgent.sample_scenarios && selectedAgent.sample_scenarios.length > 0 && (
             <div className="space-y-2 pt-2 border-t border-slate-100">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Option 1: Test with Manufacturing Scenario
+                Option 1: Test with Food Plant Scenario
               </p>
               <div className="space-y-2">
                 {selectedAgent.sample_scenarios.map((sc) => (
@@ -232,7 +232,7 @@ export function AgentWorkbench({
                 Ready to run {selectedAgent.name}
               </p>
               <p className="text-xs max-w-md mx-auto">
-                Pick a manufacturing test scenario or live plant discrepancy on the left to inspect
+                Pick a food manufacturing test scenario or live plant discrepancy on the left to inspect
                 findings, evidence citations, cost savings, and time saved.
               </p>
             </div>
@@ -300,7 +300,7 @@ export function AgentWorkbench({
               {result.customer_resolution_letter && (
                 <div className="space-y-1.5">
                   <p className="text-xs font-bold text-slate-700">
-                    Drafted NCR / Quality Resolution Packet
+                    Drafted Supplier Non-Conformance (NCR) / QA Packet
                   </p>
                   <pre className="p-3 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed">
                     {result.customer_resolution_letter}

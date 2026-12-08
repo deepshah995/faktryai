@@ -57,7 +57,7 @@ export function Sidebar({
     }>;
   }> = [
     {
-      title: "Plant Operations",
+      title: "Food Plant Operations",
       items: [
         { id: "dashboard", label: "Overview & ROI", icon: LayoutDashboard },
         {
@@ -103,7 +103,7 @@ export function Sidebar({
   ];
 
   return (
-    <aside className="w-64 shrink-0 border-r border-slate-200/80 bg-white flex flex-col justify-between min-h-[calc(100vh-4rem)]">
+    <aside className="w-64 shrink-0 border-r border-hairline bg-stonesoft flex flex-col justify-between min-h-[calc(100vh-4rem)]">
       <div className="p-3.5 space-y-5 overflow-y-auto">
         {sections.map((section) => (
           <div key={section.title} className="space-y-1">

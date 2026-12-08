@@ -25,13 +25,13 @@ import {
 const AGENTS_GUIDE = [
   {
     id: "bom_guard",
-    name: "BOMGuard (BG-01)",
-    role: "Material & Receiving Scale Auditor",
+    name: "RecipeGuard (BG-01)",
+    role: "Ingredient & Receiving Scale Auditor",
     color: "bg-emerald-50 border-emerald-200 text-emerald-800",
     iconColor: "bg-emerald-600 text-white",
     icon: Scale,
-    inputs: "Receiving dock scale tickets, vendor POs, Bill of Materials",
-    catches: "Short-shipped steel/resin weights & excess BOM scrap consumption",
+    inputs: "Receiving dock scale tickets, vendor POs, Recipe / Bill of Materials",
+    catches: "Short-shipped flour/butter weights & excess recipe yield loss",
     saves: "$14,250/mo est. · ~40 mins saved per variance check",
   },
   {
@@ -42,30 +42,30 @@ const AGENTS_GUIDE = [
     iconColor: "bg-amber-600 text-white",
     icon: Receipt,
     inputs: "Supplier price books, Purchase Orders, ERP invoices",
-    catches: "Vendor unit-price creep, duplicate bills, and unbilled production jobs",
+    catches: "Vendor unit-price creep, duplicate bills, and unbilled production runs",
     saves: "$18,400/mo est. · ~45 mins saved per 3-way AP match",
   },
   {
     id: "line_pulse",
     name: "LinePulse (LP-03)",
-    role: "Production Schedule & CNC Cell Coordinator",
+    role: "Production Schedule & Oven Line Coordinator",
     color: "bg-blue-50 border-blue-200 text-blue-800",
     iconColor: "bg-blue-600 text-white",
     icon: Cpu,
-    inputs: "ERP shift schedules, CNC machine logs, work order completions",
-    catches: "Runs marked cancelled in ERP that were actually machined on the floor",
+    inputs: "ERP shift schedules, oven & line logs, production run completions",
+    catches: "Runs marked cancelled in ERP that were actually produced on the floor",
     saves: "55 mins saved per schedule check · Prevents unbilled capacity loss",
   },
   {
     id: "quality_shield",
-    name: "QualityShield (QS-04)",
-    role: "QC Inspection & Supplier NCR Arbitrator",
+    name: "SafeBatch (QS-04)",
+    role: "QA Inspection & Supplier Non-Conformance (NCR) Arbitrator",
     color: "bg-rose-50 border-rose-200 text-rose-800",
     iconColor: "bg-rose-600 text-white",
     icon: ShieldCheck,
-    inputs: "QC inspection slips, work order logs, customer/vendor claims",
-    catches: "Prepares verified supplier chargebacks (NCRs) or QA dispute packets",
-    saves: "~65 mins saved per supplier NCR or customer RMA dispute",
+    inputs: "QA inspection slips, lot & production logs, supplier/customer claims",
+    catches: "Prepares verified supplier non-conformance (NCR) chargebacks or QA dispute packets",
+    saves: "~65 mins saved per supplier NCR or customer claim dispute",
   },
   {
     id: "plant_beacon",
@@ -75,7 +75,7 @@ const AGENTS_GUIDE = [
     iconColor: "bg-indigo-600 text-white",
     icon: BarChart3,
     inputs: "All plant records, discrepancy ledger, swarm execution metrics",
-    catches: "Rollups of dollar savings, reclaimed staff hours, & cell efficiency",
+    catches: "Rollups of dollar savings, reclaimed staff hours, & line efficiency",
     saves: "~90 mins saved weekly · Outputs directly to Google Docs & Sheets",
   },
 ];
@@ -118,15 +118,15 @@ export function HowItWorksView({
               Faktry AI · Powered by Google Antigravity SDK
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
-              How Your Manufacturing{" "}
+              How Your Food Manufacturing{" "}
               <span className="bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
                 Agent Swarm Works
               </span>
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Faktry AI connects your plant spreadsheets, ERP work orders, and supplier invoices to a
+              Faktry AI connects your plant spreadsheets, ERP production runs, and supplier invoices to a
               team of five friendly AI agents. Together, they catch hidden cost leaks (short
-              deliveries, overbilling, duplicate invoices, unlogged shop-floor runs) and eliminate
+              deliveries, overbilling, duplicate invoices, unlogged production-floor runs) and eliminate
               manual spreadsheet chasing — while always keeping your managers in charge of approvals.
             </p>
           </div>
@@ -172,7 +172,7 @@ export function HowItWorksView({
             },
             {
               step: "3. Swarm Audits 24/7",
-              desc: "Agents cross-check receiving weights, PO prices, CNC logs & invoices.",
+              desc: "Agents cross-check receiving weights, PO prices, production line logs & invoices.",
               icon: DollarSign,
               tone: "text-amber-600 bg-amber-50",
             },
@@ -264,7 +264,7 @@ export function HowItWorksView({
       <div className="space-y-3">
         <div>
           <h2 className="text-base font-bold text-slate-900">
-            Meet Your 5 Specialized Manufacturing Agents
+            Meet Your 5 Specialized Food Manufacturing Agents
           </h2>
           <p className="text-xs text-slate-500">
             Each agent focuses on one clear operational bottleneck with measurable dollar and time savings.
@@ -366,7 +366,7 @@ export function HowItWorksView({
             </li>
             <li>
               <strong>Google Docs Briefs:</strong> One click compiles PlantBeacon&apos;s ROI summary and
-              QualityShield NCR details into a ready-to-share document.
+              SafeBatch NCR details into a ready-to-share document.
             </li>
             <li>
               <strong>Human-in-the-Loop Safety:</strong> Antigravity SDK tool policies are fail-closed

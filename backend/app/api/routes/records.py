@@ -104,7 +104,7 @@ def seed_demo_data(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Seed realistic manufacturing operations records illustrating cost, BOM, schedule & QC discrepancies."""
+    """Seed realistic food production operations records illustrating cost, recipe, schedule & QC discrepancies."""
     org_id = current_user.organization_id
     now = datetime.now(UTC)
 
@@ -134,23 +134,23 @@ def seed_demo_data(
         db.commit()
 
     demo_records = [
-        # --- 1. APEX CONSTRUCTION / PRECISION METALS: PO Rate Mismatch ($220.00 Savings) ---
+        # --- 1. PRAIRIE GOLD FLOUR MILLS: PO Rate Mismatch ($220.00 Savings) ---
         OperationalRecordCreate(
             record_type="service_ticket",
             external_reference="PO-4401",
-            customer_reference="Apex Construction & Metals",
+            customer_reference="Prairie Gold Flour Mills",
             service_date=now,
             amount=680.00,
             quantity=8.5,
             unit="tons",
             rate=80.00,
             status="completed",
-            normalized_data={"plant_bay": "Receiving Dock B", "material": "Cold-Rolled Steel Coil", "buyer": "Dave Vance", "machine_cell": "CNC-CELL-04", "scale_ticket_no": "RCV-8812"},
+            normalized_data={"plant_bay": "Receiving Dock B", "material": "High-Gluten Bread Flour", "buyer": "Dave Vance", "machine_cell": "OVEN-LINE-04", "scale_ticket_no": "RCV-8812"},
         ),
         OperationalRecordCreate(
             record_type="load_record",
             external_reference="RCV-8812",
-            customer_reference="Apex Construction & Metals",
+            customer_reference="Prairie Gold Flour Mills",
             service_date=now,
             amount=255.00,
             quantity=8.5,
@@ -162,7 +162,7 @@ def seed_demo_data(
         OperationalRecordCreate(
             record_type="invoice",
             external_reference="INV-9021",
-            customer_reference="Apex Construction & Metals",
+            customer_reference="Prairie Gold Flour Mills",
             service_date=now,
             amount=900.00,
             quantity=11.25,
@@ -172,35 +172,35 @@ def seed_demo_data(
             normalized_data={"ticket_numbers": ["PO-4401"], "terms": "Net 30", "due_date": now.isoformat()},
         ),
 
-        # --- 2. BIOPHARM ALLOY & RESIN: Raw Material Receiving Weight Shortage ($595.00 Savings) ---
+        # --- 2. HEARTLAND SUGAR & SWEETENERS: Ingredient Receiving Weight Shortage ($595.00 Savings) ---
         OperationalRecordCreate(
             record_type="service_ticket",
             external_reference="WO-7720",
-            customer_reference="BioPharm Polymer Supply",
+            customer_reference="Heartland Sugar & Sweeteners",
             service_date=now,
             amount=2125.00,
             quantity=2500.0,
             unit="lbs",
             rate=0.85,
             status="completed",
-            normalized_data={"scale_ticket_no": "LOT-3301", "material": "Medical-Grade HDPE Resin", "operator": "Tom Brody", "machine_cell": "INJ-LINE-02"},
+            normalized_data={"scale_ticket_no": "LOT-3301", "material": "Organic Cane Sugar (50lb Bags)", "operator": "Tom Brody", "machine_cell": "MIXER-LINE-02"},
         ),
         OperationalRecordCreate(
             record_type="load_record",
             external_reference="LOT-3301",
-            customer_reference="BioPharm Polymer Supply",
+            customer_reference="Heartland Sugar & Sweeteners",
             service_date=now,
             amount=900.00,
             quantity=1800.0,
             unit="lbs",
             rate=0.50,
             status="completed",
-            normalized_data={"facility": "Raw Material Receiving Dock #2", "lot_number": "LOT-NY-889104"},
+            normalized_data={"facility": "Raw Ingredient Receiving Dock #2", "lot_number": "LOT-NY-889104"},
         ),
         OperationalRecordCreate(
             record_type="invoice",
             external_reference="INV-9025",
-            customer_reference="BioPharm Polymer Supply",
+            customer_reference="Heartland Sugar & Sweeteners",
             service_date=now,
             amount=2125.00,
             quantity=2500.0,
@@ -210,63 +210,63 @@ def seed_demo_data(
             normalized_data={"ticket_numbers": ["WO-7720"], "manifest_ref": "LOT-3301"},
         ),
 
-        # --- 3. GREENVALLEY ROBOTICS: Unbilled Custom Assembly Batch ($1,450.00 Revenue Recovery) ---
+        # --- 3. CEDAR CREEK ARTISAN GROCERS: Unbilled Wholesale Bakery Batch ($1,450.00 Revenue Recovery) ---
         OperationalRecordCreate(
             record_type="service_ticket",
             external_reference="WO-9912",
-            customer_reference="GreenValley Robotics",
+            customer_reference="Cedar Creek Artisan Grocers",
             service_date=now,
             amount=1450.00,
             quantity=1.0,
             unit="batches",
             rate=1450.00,
             status="completed",
-            normalized_data={"assembly_sku": "ARM-HSG-880", "rush_order": True, "lead": "Elena Gomez", "machine_cell": "ASM-CELL-02"},
+            normalized_data={"assembly_sku": "SD-LOAF-880", "rush_order": True, "lead": "Elena Gomez", "machine_cell": "OVEN-LINE-02"},
         ),
 
-        # --- 4. SUMMIT HYDRAULICS: Shop-Floor Machine Cell Swap (Time & OEE Sync) ---
+        # --- 4. MAPLE RIDGE DAIRY: Production-Floor Oven Line Swap (Allergen & Schedule Sync) ---
         OperationalRecordCreate(
             record_type="dispatch_record",
             external_reference="SCH-6602",
-            customer_reference="Summit Hydraulics Ltd",
+            customer_reference="Maple Ridge Dairy",
             service_date=now,
             amount=420.00,
             quantity=1.0,
             unit="runs",
             rate=420.00,
             status="completed",
-            normalized_data={"ticket_number": "WO-3319", "truck_id": "CNC-CELL-01", "machine_cell": "CNC-CELL-01", "operator": "Ken Adams", "line": "Machining Bay 3"},
+            normalized_data={"ticket_number": "WO-3319", "truck_id": "OVEN-LINE-01", "machine_cell": "OVEN-LINE-01", "operator": "Ken Adams", "line": "Bakehouse Bay 3"},
         ),
         OperationalRecordCreate(
             record_type="service_ticket",
             external_reference="WO-3319",
-            customer_reference="Summit Hydraulics Ltd",
+            customer_reference="Maple Ridge Dairy",
             service_date=now,
             amount=420.00,
             quantity=1.0,
             unit="runs",
             rate=420.00,
             status="completed",
-            normalized_data={"truck_id": "CNC-CELL-03", "machine_cell": "CNC-CELL-03", "operator": "Dave Vance", "notes": "Rerouted due to CNC-CELL-01 spindle tool calibration"},
+            normalized_data={"truck_id": "OVEN-LINE-03", "machine_cell": "OVEN-LINE-03", "operator": "Dave Vance", "notes": "Rerouted due to OVEN-LINE-01 allergen washdown & damper calibration"},
         ),
 
-        # --- 5. DELTA PRECISION STAMPING: Duplicate Vendor Invoice ($780.00 Cost Avoidance) ---
+        # --- 5. GOLDEN YOLK EGGS: Duplicate Supplier Invoice ($780.00 Cost Avoidance) ---
         OperationalRecordCreate(
             record_type="service_ticket",
             external_reference="WO-5544",
-            customer_reference="Delta Precision Stamping",
+            customer_reference="Golden Yolk Eggs",
             service_date=now,
             amount=780.00,
             quantity=6.0,
             unit="tons",
             rate=130.00,
             status="completed",
-            normalized_data={"part_family": "Stamped Steel Brackets", "bay": "Stamping Press 4"},
+            normalized_data={"part_family": "Pasteurized Liquid Whole Eggs", "bay": "Cold Tank Bay 4"},
         ),
         OperationalRecordCreate(
             record_type="invoice",
             external_reference="INV-8801",
-            customer_reference="Delta Precision Stamping",
+            customer_reference="Golden Yolk Eggs",
             service_date=now,
             amount=780.00,
             quantity=6.0,
@@ -278,7 +278,7 @@ def seed_demo_data(
         OperationalRecordCreate(
             record_type="invoice",
             external_reference="INV-8802",
-            customer_reference="Delta Precision Stamping",
+            customer_reference="Golden Yolk Eggs",
             service_date=now,
             amount=780.00,
             quantity=6.0,
@@ -288,23 +288,23 @@ def seed_demo_data(
             normalized_data={"ticket_numbers": ["WO-5544"], "batch_run": "AP-NOV-B", "note": "Duplicate AP batch"},
         ),
 
-        # --- 6. PINNACLE SHEET METAL: Coil BOM Weight Variance ---
+        # --- 6. VELVET CACAO INGREDIENTS: Recipe Ingredient Weight Variance ---
         OperationalRecordCreate(
             record_type="service_ticket",
             external_reference="WO-4402",
-            customer_reference="Pinnacle Sheet Metal",
+            customer_reference="Velvet Cacao Ingredients",
             service_date=now,
             amount=828.00,
             quantity=9.2,
             unit="tons",
             rate=90.00,
             status="completed",
-            normalized_data={"scale_ticket_no": "RCV-8813", "material": "304 Stainless Sheet", "machine_cell": "LASER-05"},
+            normalized_data={"scale_ticket_no": "RCV-8813", "material": "72% Dark Chocolate Couverture", "machine_cell": "PROOFER-05"},
         ),
         OperationalRecordCreate(
             record_type="load_record",
             external_reference="RCV-8813",
-            customer_reference="Pinnacle Sheet Metal",
+            customer_reference="Velvet Cacao Ingredients",
             service_date=now,
             amount=300.00,
             quantity=10.0,
@@ -316,7 +316,7 @@ def seed_demo_data(
         OperationalRecordCreate(
             record_type="invoice",
             external_reference="INV-9022",
-            customer_reference="Pinnacle Sheet Metal",
+            customer_reference="Velvet Cacao Ingredients",
             service_date=now,
             amount=1080.00,
             quantity=12.0,
@@ -326,23 +326,23 @@ def seed_demo_data(
             normalized_data={"ticket_numbers": ["WO-4402"]},
         ),
 
-        # --- 7. APEX PRECISION METALS: Supplier Quality / Shortage NCR Claim ($140.00) ---
+        # --- 7. PRAIRIE GOLD BAKERY SUPPLY: Supplier Quality / Shortage NCR Claim ($140.00) ---
         OperationalRecordCreate(
             record_type="service_ticket",
             external_reference="WO-4410",
-            customer_reference="Apex Precision Metals",
+            customer_reference="Prairie Gold Bakery Supply",
             service_date=now,
             amount=340.00,
             quantity=6.8,
             unit="tons",
             rate=50.00,
             status="completed",
-            normalized_data={"scale_ticket_no": "RCV-110", "inspector": "Carlos Mendez", "machine_cell": "CNC-CELL-08"},
+            normalized_data={"scale_ticket_no": "RCV-110", "inspector": "Carlos Mendez", "machine_cell": "PACK-LINE-08"},
         ),
         OperationalRecordCreate(
             record_type="load_record",
             external_reference="RCV-110",
-            customer_reference="Apex Precision Metals",
+            customer_reference="Prairie Gold Bakery Supply",
             service_date=now,
             amount=120.00,
             quantity=4.0,
@@ -354,7 +354,7 @@ def seed_demo_data(
         OperationalRecordCreate(
             record_type="invoice",
             external_reference="INV-9028",
-            customer_reference="Apex Precision Metals",
+            customer_reference="Prairie Gold Bakery Supply",
             service_date=now,
             amount=340.00,
             quantity=6.8,
@@ -366,42 +366,42 @@ def seed_demo_data(
         OperationalRecordCreate(
             record_type="customer_account",
             external_reference="NCR-88",
-            customer_reference="Apex Precision Metals",
+            customer_reference="Prairie Gold Bakery Supply",
             service_date=now,
             amount=140.00,
             status="pending",
-            normalized_data={"claim": "Vendor billed 6.8 tons of bar stock; dock scale RCV-110 verified 4.0 tons.", "disputed_invoice": "INV-9028"},
+            normalized_data={"claim": "Vendor billed 6.8 tons of bread flour; dock scale RCV-110 verified 4.0 tons.", "disputed_invoice": "INV-9028"},
         ),
 
-        # --- 8-12. CLEAN MATCHED MANUFACTURING RUNS ---
+        # --- 8-12. CLEAN MATCHED FOOD PRODUCTION RUNS ---
         OperationalRecordCreate(
             record_type="dispatch_record",
             external_reference="SCH-6601",
-            customer_reference="Horizon Automotive Tier-1",
+            customer_reference="Valley Yeast & Cultures",
             service_date=now,
             amount=1232.50,
             quantity=14.5,
             unit="tons",
             rate=85.00,
             status="completed",
-            normalized_data={"truck_id": "CNC-CELL-02", "machine_cell": "CNC-CELL-02", "ticket_number": "WO-4405"},
+            normalized_data={"truck_id": "MIXER-LINE-02", "machine_cell": "MIXER-LINE-02", "ticket_number": "WO-4405"},
         ),
         OperationalRecordCreate(
             record_type="service_ticket",
             external_reference="WO-4405",
-            customer_reference="Horizon Automotive Tier-1",
+            customer_reference="Valley Yeast & Cultures",
             service_date=now,
             amount=1232.50,
             quantity=14.5,
             unit="tons",
             rate=85.00,
             status="completed",
-            normalized_data={"truck_id": "CNC-CELL-02", "machine_cell": "CNC-CELL-02", "material": "Forged Alloy Blanks"},
+            normalized_data={"truck_id": "MIXER-LINE-02", "machine_cell": "MIXER-LINE-02", "material": "Fresh Compressed Baker's Yeast"},
         ),
         OperationalRecordCreate(
             record_type="invoice",
             external_reference="INV-9024",
-            customer_reference="Horizon Automotive Tier-1",
+            customer_reference="Valley Yeast & Cultures",
             service_date=now,
             amount=1232.50,
             quantity=14.5,
@@ -413,19 +413,19 @@ def seed_demo_data(
         OperationalRecordCreate(
             record_type="service_ticket",
             external_reference="WO-4403",
-            customer_reference="Crestview Aerospace Fasteners",
+            customer_reference="Meadowbrook Packaging Co.",
             service_date=now,
             amount=1440.00,
             quantity=18.0,
             unit="tons",
             rate=80.00,
             status="completed",
-            normalized_data={"machine_cell": "CNC-CELL-01", "material": "Ti-6Al-4V Bar Stock"},
+            normalized_data={"machine_cell": "PACK-LINE-01", "material": "Food-Grade Kraft Bakery Bags"},
         ),
         OperationalRecordCreate(
             record_type="invoice",
             external_reference="INV-9023",
-            customer_reference="Crestview Aerospace Fasteners",
+            customer_reference="Meadowbrook Packaging Co.",
             service_date=now,
             amount=1440.00,
             quantity=18.0,
@@ -458,23 +458,23 @@ MOCK_DB_TABLES = {
     "dispatch_tickets": {
         "columns": ["ticket_id", "customer_name", "ticket_date", "weight_tons", "unit_rate", "total_amount", "driver_name", "truck_num", "status"],
         "rows": [
-            {"ticket_id": "WO-5510", "customer_name": "Horizon Automotive Tier-1", "ticket_date": "2026-11-12", "weight_tons": 14.5, "unit_rate": 85.0, "total_amount": 1232.5, "driver_name": "Carlos Mendez", "truck_num": "CNC-CELL-02", "status": "completed"},
-            {"ticket_id": "WO-5511", "customer_name": "Pinnacle Sheet Metal", "ticket_date": "2026-11-13", "weight_tons": 9.2, "unit_rate": 90.0, "total_amount": 828.0, "driver_name": "Dave Vance", "truck_num": "LASER-05", "status": "completed"},
-            {"ticket_id": "WO-5512", "customer_name": "Crestview Aerospace Fasteners", "ticket_date": "2026-11-14", "weight_tons": 18.0, "unit_rate": 80.0, "total_amount": 1440.0, "driver_name": "Marcus Cole", "truck_num": "CNC-CELL-01", "status": "completed"},
+            {"ticket_id": "WO-5510", "customer_name": "Valley Yeast & Cultures", "ticket_date": "2026-11-12", "weight_tons": 14.5, "unit_rate": 85.0, "total_amount": 1232.5, "driver_name": "Carlos Mendez", "truck_num": "MIXER-LINE-02", "status": "completed"},
+            {"ticket_id": "WO-5511", "customer_name": "Velvet Cacao Ingredients", "ticket_date": "2026-11-13", "weight_tons": 9.2, "unit_rate": 90.0, "total_amount": 828.0, "driver_name": "Dave Vance", "truck_num": "PROOFER-05", "status": "completed"},
+            {"ticket_id": "WO-5512", "customer_name": "Meadowbrook Packaging Co.", "ticket_date": "2026-11-14", "weight_tons": 18.0, "unit_rate": 80.0, "total_amount": 1440.0, "driver_name": "Marcus Cole", "truck_num": "OVEN-LINE-01", "status": "completed"},
         ],
     },
     "supplier_invoices": {
         "columns": ["invoice_number", "client_name", "billing_date", "billed_quantity", "rate_applied", "total_billed", "ticket_ref", "status"],
         "rows": [
-            {"invoice_number": "INV-7810", "client_name": "Horizon Automotive Tier-1", "billing_date": "2026-11-13", "billed_quantity": 14.5, "rate_applied": 85.0, "total_billed": 1232.5, "ticket_ref": "WO-5510", "status": "billed"},
-            {"invoice_number": "INV-7811", "client_name": "Pinnacle Sheet Metal", "billing_date": "2026-11-14", "billed_quantity": 12.0, "rate_applied": 90.0, "total_billed": 1080.0, "ticket_ref": "WO-5511", "status": "billed"},
+            {"invoice_number": "INV-7810", "client_name": "Valley Yeast & Cultures", "billing_date": "2026-11-13", "billed_quantity": 14.5, "rate_applied": 85.0, "total_billed": 1232.5, "ticket_ref": "WO-5510", "status": "billed"},
+            {"invoice_number": "INV-7811", "client_name": "Velvet Cacao Ingredients", "billing_date": "2026-11-14", "billed_quantity": 12.0, "rate_applied": 90.0, "total_billed": 1080.0, "ticket_ref": "WO-5511", "status": "billed"},
         ],
     },
     "receiving_manifests": {
         "columns": ["manifest_number", "generator_name", "shipment_date", "net_weight_tons", "tipping_fee_rate", "total_tipping_cost", "disposal_facility"],
         "rows": [
-            {"manifest_number": "RCV-6201", "generator_name": "Horizon Automotive Tier-1", "shipment_date": "2026-11-12", "net_weight_tons": 14.5, "tipping_fee_rate": 32.0, "total_tipping_cost": 464.0, "disposal_facility": "Receiving Dock #1"},
-            {"manifest_number": "RCV-6202", "generator_name": "Pinnacle Sheet Metal", "shipment_date": "2026-11-13", "net_weight_tons": 9.2, "tipping_fee_rate": 32.0, "total_tipping_cost": 294.4, "disposal_facility": "Receiving Dock #2"},
+            {"manifest_number": "RCV-6201", "generator_name": "Valley Yeast & Cultures", "shipment_date": "2026-11-12", "net_weight_tons": 14.5, "tipping_fee_rate": 32.0, "total_tipping_cost": 464.0, "disposal_facility": "Receiving Dock #1"},
+            {"manifest_number": "RCV-6202", "generator_name": "Velvet Cacao Ingredients", "shipment_date": "2026-11-13", "net_weight_tons": 9.2, "tipping_fee_rate": 32.0, "total_tipping_cost": 294.4, "disposal_facility": "Receiving Dock #2"},
         ],
     },
 }
@@ -524,7 +524,7 @@ def import_records_from_db(
     if "external_reference" not in mapped_target_fields:
         raise HTTPException(
             status_code=400,
-            detail="Template format error: Missing PO / Work Order / Invoice identifier ('external_reference').",
+            detail="Template format error: Missing PO / Production Run / Invoice identifier ('external_reference').",
         )
     if "customer_reference" not in mapped_target_fields:
         raise HTTPException(

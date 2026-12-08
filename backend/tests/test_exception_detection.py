@@ -1,5 +1,5 @@
 def test_seed_and_detect_exceptions(client, auth_headers):
-    # 1. Seed demo operational records with realistic industrial service discrepancies
+    # 1. Seed demo operational records with realistic food production discrepancies
     res_seed = client.post("/api/records/seed-demo", headers=auth_headers)
     assert res_seed.status_code == 200
     assert res_seed.json()["imported_count"] > 0
@@ -16,10 +16,10 @@ def test_seed_and_detect_exceptions(client, auth_headers):
     assert "unbilled_job" in types
     assert "duplicate_billing" in types
 
-    # Check Apex Construction rate mismatch ($220.00 difference between $900 invoice and $680 ticket)
+    # Check Prairie Gold Flour Mills rate mismatch ($220.00 difference between $900 invoice and $680 ticket)
     rate_exc = next(e for e in detected if e["exception_type"] == "rate_mismatch")
     assert rate_exc["discrepancy_amount"] == 220.0
-    assert "Apex Construction" in rate_exc["title"]
+    assert "Prairie Gold Flour Mills" in rate_exc["title"]
 
     # Check stats endpoint
     res_stats = client.get("/api/exceptions/stats", headers=auth_headers)

@@ -26,14 +26,14 @@ const TOUR_STEPS: Array<{
     tab: "dashboard",
     summary: "Track Cost Savings Found ($), Hours Reclaimed (MTD), and Pending Approvals.",
     detail:
-      "Every discrepancy flagged by your swarm translates directly into prevented margin leaks and hours saved for buyers and plant engineers.",
+      "Every discrepancy flagged by your swarm translates directly into prevented margin leaks and hours saved for buyers, QA leads, and plant managers.",
   },
   {
-    title: "Manufacturing Swarm Studio",
+    title: "Food Production Swarm Studio",
     tab: "agents",
-    summary: "Operate and chat directly with all 5 Manufacturing Agents.",
+    summary: "Operate and chat directly with all 5 Food Manufacturing Agents.",
     detail:
-      "Meet BOMGuard (receiving & BOM weight audits), CostSentry (3-way PO & invoice checks), LinePulse (CNC cell schedules), QualityShield (QC/NCR disputes), and PlantBeacon (executive ROI briefs) powered by Google Antigravity SDK.",
+      "Meet RecipeGuard (receiving & recipe weight audits), CostSentry (3-way PO & invoice checks), LinePulse (production line schedules), SafeBatch (QA & supplier non-conformance / NCR disputes), and PlantBeacon (executive ROI briefs) powered by Google Antigravity SDK.",
   },
   {
     title: "Drag & Drop Swarm Builder",
@@ -45,9 +45,9 @@ const TOUR_STEPS: Array<{
   {
     title: "App Connectors (Google Sheets & Docs)",
     tab: "connectors",
-    summary: "Connect Google Sheets, Google Docs, Manufacturing ERP, and Slack.",
+    summary: "Connect Google Sheets, Google Docs, Food ERP, and Slack.",
     detail:
-      "Import receiving slips and PO spreadsheets or publish formatted ROI and supplier NCR briefs to Google Docs.",
+      "Import receiving slips and PO spreadsheets or publish formatted ROI and supplier non-conformance (NCR) briefs to Google Docs.",
   },
   {
     title: "How It Works & Safe Simulation",

@@ -138,10 +138,10 @@ export function ReportingAgentView({
                 </span>
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Manufacturing Savings &amp; ROI Console
+                Food Manufacturing Savings &amp; ROI Console
               </h1>
               <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
-                Real-time cost savings, time reclaimed, work-cell benchmarks, and discrepancy audits compiled by PlantBeacon across your 5 Google Antigravity SDK swarm agents.
+                Real-time cost savings, time reclaimed, production-line benchmarks, and discrepancy audits compiled by PlantBeacon across your 5 Google Antigravity SDK swarm agents.
               </p>
             </div>
           </div>
@@ -363,7 +363,7 @@ export function ReportingAgentView({
             <div className="relative rounded-xl bg-indigo-50/70 p-4 border border-indigo-100 dark:bg-indigo-950/30 dark:border-indigo-900/50">
               <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
                 {executiveReport?.executive_summary || (
-                  `Manufacturing Swarm Briefing covering ${timeframe}: Reconciliation Health is ${kpis.resolution_rate_pct}%. The Swarm audited ${facilities.reduce((acc, f) => acc + f.records_audited, 0) || 47} receiving slips, POs, CNC work orders, and invoices—identifying $${kpis.total_leakage_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })} in cost savings and saving ~${kpis.hours_saved ?? 0} engineering & AP hours.`
+                  `Food Production Swarm Briefing covering ${timeframe}: Reconciliation Health is ${kpis.resolution_rate_pct}%. The Swarm audited ${facilities.reduce((acc, f) => acc + f.records_audited, 0) || 47} receiving slips, POs, production runs, and invoices—identifying $${kpis.total_leakage_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })} in cost savings and saving ~${kpis.hours_saved ?? 0} production & AP hours.`
                 )}
               </p>
             </div>
@@ -373,15 +373,15 @@ export function ReportingAgentView({
               <div className="flex items-start space-x-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
                 <Check className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
                 <div>
-                  <strong className="text-slate-900 dark:text-white block font-semibold">Receiving &amp; BOM Audits:</strong>
-                  <span className="text-slate-500">BOMGuard verified dock scale slips #RCV-8812 &amp; #RCV-110 against supplier POs.</span>
+                  <strong className="text-slate-900 dark:text-white block font-semibold">Receiving &amp; Recipe Audits:</strong>
+                  <span className="text-slate-500">RecipeGuard verified dock scale slips #RCV-8812 &amp; #RCV-110 against supplier POs.</span>
                 </div>
               </div>
               <div className="flex items-start space-x-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
                 <Check className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
                 <div>
-                  <strong className="text-slate-900 dark:text-white block font-semibold">CNC Cell Realignment:</strong>
-                  <span className="text-slate-500">LinePulse synchronized CNC Cell B changeover with zero downtime penalty.</span>
+                  <strong className="text-slate-900 dark:text-white block font-semibold">Oven Line Realignment:</strong>
+                  <span className="text-slate-500">LinePulse synchronized Oven Line B changeover with zero downtime penalty.</span>
                 </div>
               </div>
               <div className="flex items-start space-x-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
@@ -402,7 +402,7 @@ export function ReportingAgentView({
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
               <Bot className="h-4 w-4 text-blue-600" />
-              <span>Manufacturing Swarm: Cost &amp; Time Savings Breakdown</span>
+              <span>Food Production Swarm: Cost &amp; Time Savings Breakdown</span>
             </h3>
             <p className="text-xs text-slate-500">
               Live contribution across all 5 specialized Google Antigravity SDK agents
@@ -418,14 +418,14 @@ export function ReportingAgentView({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
 
-          {/* Card 1: BOMGuard */}
+          {/* Card 1: RecipeGuard */}
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 flex flex-col justify-between">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <SwarmBotAvatar agentId="bom_guard" mood="happy" size="sm" />
                   <div>
-                    <h4 className="font-bold text-xs text-slate-900 dark:text-white">BOMGuard</h4>
+                    <h4 className="font-bold text-xs text-slate-900 dark:text-white">RecipeGuard</h4>
                     <span className="font-mono text-[10px] text-slate-400">Materials · BG-01</span>
                   </div>
                 </div>
@@ -434,7 +434,7 @@ export function ReportingAgentView({
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 leading-snug">
-                Catches receiving dock short-ships &amp; BOM material scrap variance.
+                Catches receiving dock short-ships &amp; recipe yield-loss variance.
               </p>
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1 text-xs">
                 <div className="flex justify-between text-slate-500">
@@ -449,7 +449,7 @@ export function ReportingAgentView({
             </div>
             <div className="mt-3 pt-2 text-[10px] text-emerald-600 font-semibold flex items-center">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1" />
-              <span>{agentPerf.bom_guard?.status || "Active & Auditing BOMs"}</span>
+              <span>{agentPerf.bom_guard?.status || "Active & Auditing Recipes"}</span>
             </div>
           </div>
 
@@ -469,11 +469,11 @@ export function ReportingAgentView({
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 leading-snug">
-                Syncs ERP production schedules with CNC machine cell runs.
+                Syncs ERP production schedules with production line runs.
               </p>
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1 text-xs">
                 <div className="flex justify-between text-slate-500">
-                  <span>Cell Shifts Synced:</span>
+                  <span>Line Shifts Synced:</span>
                   <span className="font-bold text-slate-800 dark:text-slate-200">{agentPerf.line_pulse?.handled_count ?? 2}</span>
                 </div>
                 <div className="flex justify-between text-slate-500">
@@ -484,7 +484,7 @@ export function ReportingAgentView({
             </div>
             <div className="mt-3 pt-2 text-[10px] text-blue-600 font-semibold flex items-center">
               <span className="h-1.5 w-1.5 rounded-full bg-blue-500 mr-1" />
-              <span>{agentPerf.line_pulse?.status || "Tracking Machine Cells"}</span>
+              <span>{agentPerf.line_pulse?.status || "Tracking Production Lines"}</span>
             </div>
           </div>
 
@@ -523,14 +523,14 @@ export function ReportingAgentView({
             </div>
           </div>
 
-          {/* Card 4: QualityShield */}
+          {/* Card 4: SafeBatch */}
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 flex flex-col justify-between">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <SwarmBotAvatar agentId="quality_shield" mood="happy" size="sm" />
                   <div>
-                    <h4 className="font-bold text-xs text-slate-900 dark:text-white">QualityShield</h4>
+                    <h4 className="font-bold text-xs text-slate-900 dark:text-white">SafeBatch</h4>
                     <span className="font-mono text-[10px] text-slate-400">Quality · QS-04</span>
                   </div>
                 </div>
@@ -539,7 +539,7 @@ export function ReportingAgentView({
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 leading-snug">
-                Compiles supplier NCR evidence packets &amp; QA claims.
+                Compiles supplier non-conformance (NCR) evidence packets &amp; QA claims.
               </p>
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1 text-xs">
                 <div className="flex justify-between text-slate-500">
@@ -596,24 +596,24 @@ export function ReportingAgentView({
         </div>
       </div>
 
-      {/* Work-Cell Breakdown & Benchmark */}
+      {/* Production-Line Breakdown & Benchmark */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center space-x-2">
               <Building2 className="h-4 w-4 text-slate-500" />
               <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">
-                Plant Work-Cell Savings Matrix
+                Plant Production-Line Savings Matrix
               </h4>
             </div>
-            <span className="text-[11px] text-slate-400">Shop-Floor &amp; Receiving Zones</span>
+            <span className="text-[11px] text-slate-400">Bakery Lines &amp; Receiving Zones</span>
           </div>
           <div className="mt-3 space-y-2.5">
             {facilities.map((fac, idx) => (
               <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-xs">
                 <div>
                   <div className="font-bold text-slate-900 dark:text-white">{fac.name}</div>
-                  <div className="text-[11px] text-slate-500">{fac.records_audited} work orders &amp; receipts audited</div>
+                  <div className="text-[11px] text-slate-500">{fac.records_audited} production runs &amp; receipts audited</div>
                 </div>
                 <div className="text-right">
                   <div className="font-bold text-emerald-600 dark:text-emerald-400">

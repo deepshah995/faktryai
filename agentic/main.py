@@ -11,9 +11,9 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("antigravity_worker")
 
 app = FastAPI(
-    title="Manufacturing Operations Swarm Worker (Google Antigravity SDK)",
+    title="Food Manufacturing Operations Swarm Worker (Google Antigravity SDK)",
     version="2.0.0",
-    description="Multi-agent manufacturing operations swarm powered by Google Antigravity SDK",
+    description="Multi-agent food manufacturing operations swarm powered by Google Antigravity SDK",
 )
 
 

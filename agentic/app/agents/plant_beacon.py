@@ -1,7 +1,7 @@
 """PlantBeacon Agent: Executive Plant ROI, Cost & Time Savings Analyst.
 
-Synthesizes cross-plant operational metrics, supplier leakage, scrap/BOM savings, and manual
-engineering/AP hours saved into leadership briefings ready for Google Docs and Google Sheets.
+Synthesizes cross-plant operational metrics, supplier leakage, yield loss/recipe savings, and manual
+production/AP hours saved into leadership briefings ready for Google Docs and Google Sheets.
 """
 
 import logging
@@ -23,7 +23,7 @@ class PlantBeaconAgent:
         exceptions: list[dict[str, Any]],
         timeframe: str = "Last 30 Days",
     ) -> dict[str, Any]:
-        """Synthesize tenant manufacturing records and exceptions into an ROI & cost/time savings brief."""
+        """Synthesize tenant food production records and exceptions into an ROI & cost/time savings brief."""
         total_records = len(records)
         total_exceptions = len(exceptions)
         open_exceptions = [e for e in exceptions if e.get("status") in ("open", "investigating", "awaiting_approval")]
@@ -62,21 +62,21 @@ class PlantBeaconAgent:
             )
         if by_type.get("quantity_mismatch", 0) > 0:
             action_items.append(
-                "Calibrate raw material receiving dock scale sync with BOMGuard before posting inventory receipts."
+                "Calibrate raw material receiving dock scale sync with RecipeGuard before posting inventory receipts."
             )
         if by_type.get("unbilled_job", 0) > 0:
             action_items.append(
-                "Invoice completed custom fabrication work orders flagged by CostSentry before month-end close."
+                "Invoice completed wholesale bakery & food production runs flagged by CostSentry before month-end close."
             )
         if not action_items:
-            action_items.append("Plant operations healthy. All POs, BOMs, and work orders reconciled cleanly.")
+            action_items.append("Plant operations healthy. All POs, recipes, and production runs reconciled cleanly.")
 
         executive_summary = (
-            f"Manufacturing ROI Briefing for {organization_name} ({timeframe}): "
+            f"Food Production ROI Briefing for {organization_name} ({timeframe}): "
             f"Plant Reconciliation Health is {health_pct}%. "
             f"The Antigravity Swarm audited {total_records} operational records and flagged {total_exceptions} cost/schedule issues. "
             f"Total savings opportunity stands at ${total_leakage:,.2f} (${recovered_amount:,.2f} captured, ${at_risk_amount:,.2f} pending sign-off), "
-            f"while eliminating ~{hours_saved} hours of manual AP and shop-floor reconciliation."
+            f"while eliminating ~{hours_saved} hours of manual AP and production-floor reconciliation."
         )
 
         return {

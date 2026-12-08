@@ -23,14 +23,14 @@ def db_session():
     session = TestingSessionLocal()
 
     # Create default test org and user
-    org = Organization(id="test-org-1", name="Test Industrial Waste Co")
+    org = Organization(id="test-org-1", name="Test Hearth Bakery Co")
     session.add(org)
     session.flush()
 
     user = User(
         id="test-user-1",
         organization_id=org.id,
-        email="testops@industrial.com",
+        email="testops@hearthfoods.com",
         hashed_password=hash_password("TestSecret123!"),
         display_name="Test Ops Manager",
         role="operations_manager",

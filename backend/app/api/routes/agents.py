@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/agents", tags=["Manufacturing Swarm Agents"])
+router = APIRouter(prefix="/agents", tags=["Food Production Swarm Agents"])
 
 
 class RunAgentRequest(BaseModel):
@@ -46,7 +46,7 @@ class OperationsReportRequest(BaseModel):
     timeframe: str = "Last 30 Days"
 
 
-@router.get("", summary="List all 5 specialized Manufacturing Swarm Agents")
+@router.get("", summary="List all 5 specialized Food Production Swarm Agents")
 def list_agents(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -85,7 +85,7 @@ def list_agents(
     return agents
 
 
-@router.get("/tutorials", summary="Get interactive tutorials for all 5 manufacturing swarm agents")
+@router.get("/tutorials", summary="Get interactive tutorials for all 5 food production swarm agents")
 def get_tutorials(current_user: User = Depends(get_current_user)):
     del current_user
     tutorials = []
@@ -107,7 +107,7 @@ def get_tutorials(current_user: User = Depends(get_current_user)):
     return tutorials
 
 
-@router.get("/resolution-analytics", summary="Get manufacturing cost savings, hours saved, and agent ROI analytics")
+@router.get("/resolution-analytics", summary="Get food production cost savings, hours saved, and agent ROI analytics")
 def get_resolution_analytics(
     timeframe: str = "Last 30 Days",
     current_user: User = Depends(get_current_user),
@@ -146,9 +146,9 @@ def get_resolution_analytics(
 
     agent_performance = {
         "bom_guard": {
-            "name": "BOMGuard",
+            "name": "RecipeGuard",
             "code_name": "BG-01",
-            "role": "Receiving Dock & BOM Weight Audit",
+            "role": "Receiving Dock & Recipe Weight Audit",
             "color": "emerald",
             "icon": "Scale",
             "handled_count": len(qty_exceptions),
@@ -162,7 +162,7 @@ def get_resolution_analytics(
         "line_pulse": {
             "name": "LinePulse",
             "code_name": "LP-03",
-            "role": "Shop-Floor Cell & Schedule Sync",
+            "role": "Floor Line & Schedule Sync",
             "color": "blue",
             "icon": "Truck",
             "handled_count": len(sched_exceptions),
@@ -171,7 +171,7 @@ def get_resolution_analytics(
             "at_risk_usd": 0.0,
             "hours_saved": round(len(sched_exceptions) * 0.9, 1),
             "avg_confidence": 98.9,
-            "status": "Active & Syncing CNC Cells",
+            "status": "Active & Syncing Oven & Mixer Lines",
         },
         "cost_sentry": {
             "name": "CostSentry",
@@ -202,7 +202,7 @@ def get_resolution_analytics(
             "status": "Active & Publishing ROI Briefs",
         },
         "quality_shield": {
-            "name": "QualityShield",
+            "name": "SafeBatch",
             "code_name": "QS-04",
             "role": "QC Defects & Supplier NCRs",
             "color": "rose",
@@ -222,10 +222,10 @@ def get_resolution_analytics(
         by_type[e.exception_type] = by_type.get(e.exception_type, 0) + 1
 
     facilities = [
-        {"name": "CNC Machining Cell A & B", "records_audited": 18, "exceptions_resolved": 6, "recovered_usd": 1485.00, "status": "Optimized"},
-        {"name": "Raw Material Receiving Dock #2", "records_audited": 14, "exceptions_resolved": 5, "recovered_usd": 1120.00, "status": "Audited"},
-        {"name": "Stamping & Sheet Fabrication Bay", "records_audited": 9, "exceptions_resolved": 3, "recovered_usd": 663.00, "status": "Clean"},
-        {"name": "Final Assembly & QC Lab", "records_audited": 6, "exceptions_resolved": 2, "recovered_usd": 595.00, "status": "Calibrated"},
+        {"name": "Artisan Bread Oven Line A & B", "records_audited": 18, "exceptions_resolved": 6, "recovered_usd": 1485.00, "status": "Optimized"},
+        {"name": "Dry & Cold Ingredient Receiving Dock #2", "records_audited": 14, "exceptions_resolved": 5, "recovered_usd": 1120.00, "status": "Audited"},
+        {"name": "Spiral Mixer & Proofer Bay", "records_audited": 9, "exceptions_resolved": 3, "recovered_usd": 663.00, "status": "Clean"},
+        {"name": "Packaging & QA Food Safety Lab", "records_audited": 6, "exceptions_resolved": 2, "recovered_usd": 595.00, "status": "Calibrated"},
     ]
 
     recent_stream = []
@@ -280,7 +280,7 @@ def get_resolution_analytics(
     }
 
 
-@router.post("/resolve-batch", summary="Run Manufacturing Swarm to auto-resolve low-risk issues and stage high-value ones")
+@router.post("/resolve-batch", summary="Run Food Production Swarm to auto-resolve low-risk issues and stage high-value ones")
 def resolve_batch_exceptions(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -305,18 +305,18 @@ def resolve_batch_exceptions(
         amt = float(exc.discrepancy_amount or 0.0)
         if exc.exception_type == "quantity_mismatch":
             agent_id = "bom_guard"
-            agent_name = "BOMGuard (BG-01)"
-            action_desc = "Reconciled receiving dock scale slip against PO/work order material count."
+            agent_name = "RecipeGuard (BG-01)"
+            action_desc = "Reconciled receiving dock scale slip against PO/production run ingredient weight."
             total_minutes_saved += 40.0
         elif exc.exception_type == "dispatch_discrepancy":
             agent_id = "line_pulse"
             agent_name = "LinePulse (LP-03)"
-            action_desc = "Synced ERP production schedule with actual shop-floor machine cell completion."
+            action_desc = "Synced ERP production schedule with actual floor oven/mixer line completion."
             total_minutes_saved += 55.0
         else:
             agent_id = "cost_sentry"
             agent_name = "CostSentry (CS-02)"
-            action_desc = "Audited 3-way PO rate, work order, and invoice line items."
+            action_desc = "Audited 3-way PO rate, production run, and invoice line items."
             total_minutes_saved += 45.0
 
         if amt < 500.0 and exc.exception_type != "duplicate_billing":
@@ -377,7 +377,7 @@ def get_live_agent_llm_status(current_user: User = Depends(get_current_user)):
     return get_llm_status()
 
 
-@router.get("/{agent_id}", summary="Get detailed definition of a manufacturing swarm agent")
+@router.get("/{agent_id}", summary="Get detailed definition of a food production swarm agent")
 def get_agent_detail(
     agent_id: str,
     current_user: User = Depends(get_current_user),
@@ -414,7 +414,7 @@ def get_agent_detail(
     }
 
 
-@router.post("/{agent_id}/run", summary="Run a specialized manufacturing agent on an issue or scenario")
+@router.post("/{agent_id}/run", summary="Run a specialized food production agent on an issue or scenario")
 def run_agent(
     agent_id: str,
     req: RunAgentRequest,
@@ -575,7 +575,7 @@ def run_agent(
         all_exceptions = db.execute(
             select(DBException).where(DBException.organization_id == org_id)
         ).scalars().all()
-        params["organization_name"] = org.name if org else "Apex Precision Manufacturing"
+        params["organization_name"] = org.name if org else "Harvest Hearth Foods"
         params["records"] = [{"amount": r.amount, "customer_reference": r.customer_reference} for r in all_records]
         params["exceptions"] = [
             {
@@ -611,8 +611,8 @@ def run_agent(
 
 
 @router.post("/plant_beacon/report", summary="Generate Live Plant ROI & Operations Report (PlantBeacon)")
-@router.post("/report_beacon/report", summary="Generate Live Operations Intelligence Report (Alias)")
-@router.post("/ops_beacon/report", summary="Generate Live Operations Intelligence Report (Alias)")
+@router.post("/report_beacon/report", summary="Generate Live Plant ROI & Operations Report (Legacy Alias)")
+@router.post("/ops_beacon/report", summary="Generate Live Plant ROI & Operations Report (Legacy Alias)")
 def generate_ops_report(
     req: OperationsReportRequest,
     current_user: User = Depends(get_current_user),
@@ -628,7 +628,7 @@ def generate_ops_report(
     ).scalars().all()
 
     params = {
-        "organization_name": org.name if org else "Apex Precision Manufacturing",
+        "organization_name": org.name if org else "Harvest Hearth Foods",
         "records": [{"amount": r.amount, "customer_reference": r.customer_reference} for r in records],
         "exceptions": [
             {
@@ -658,7 +658,7 @@ def generate_ops_report(
 
 
 @router.post("/quality_shield/resolve", summary="Resolve a QC Defect or Supplier/Customer Claim")
-@router.post("/dispute_shield/resolve", summary="Resolve a Customer Billing Dispute (Alias)")
+@router.post("/dispute_shield/resolve", summary="Resolve a QC Defect or Supplier/Customer Claim (Legacy Alias)")
 def resolve_dispute(
     req: DisputeResolutionRequest,
     current_user: User = Depends(get_current_user),
@@ -727,7 +727,7 @@ class AgentChatRequest(BaseModel):
     history: list[ChatHistoryTurn] = Field(default_factory=list, max_length=20)
 
 
-@router.post("/{agent_id}/chat", summary="Chat interactively with a Manufacturing Swarm Agent")
+@router.post("/{agent_id}/chat", summary="Chat interactively with a Food Production Swarm Agent")
 def chat_with_agent(
     agent_id: str,
     req: AgentChatRequest,

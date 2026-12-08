@@ -1,4 +1,4 @@
-"""State and Pydantic structured output schemas for the Antigravity Manufacturing Swarm."""
+"""State and Pydantic structured output schemas for the Antigravity Food Production Swarm."""
 
 from typing import Any, Literal, TypedDict
 

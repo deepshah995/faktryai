@@ -1,1 +1,1 @@
-"""Google Antigravity SDK Manufacturing Swarm Orchestration Engine."""
+"""Google Antigravity SDK Food Production Swarm Orchestration Engine."""

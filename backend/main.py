@@ -36,11 +36,15 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         existing_org = db.query(Organization).first()
+        # One-time, idempotent rename of the legacy machine-shop demo tenant.
+        if existing_org and existing_org.name == "Apex Precision Manufacturing":
+            existing_org.name = "Harvest Hearth Foods"
+            db.commit()
         if not existing_org:
-            logger.info("Initializing default tenant: Apex Precision Manufacturing...")
+            logger.info("Initializing default tenant: Harvest Hearth Foods...")
             demo_org = Organization(
                 id="apex-industrial-tenant-01",
-                name="Apex Precision Manufacturing",
+                name="Harvest Hearth Foods",
             )
             db.add(demo_org)
             db.flush()
@@ -55,7 +59,7 @@ async def lifespan(app: FastAPI):
             )
             db.add(demo_user)
             db.commit()
-            logger.info("Default manufacturing tenant and plant manager initialized.")
+            logger.info("Default food manufacturing tenant and plant manager initialized.")
 
         from backend.app.api.routes.connectors import ensure_default_connectors
         from backend.app.api.routes.workflows import ensure_default_workflows
@@ -63,12 +67,12 @@ async def lifespan(app: FastAPI):
 
         admin_user = db.query(User).first()
         if db.query(OperationalRecord).count() == 0:
-            logger.info("Auto-seeding initial manufacturing records and running exception detection...")
+            logger.info("Auto-seeding initial food manufacturing records and running exception detection...")
             from backend.app.api.routes.records import seed_demo_data
 
             if admin_user:
                 seed_demo_data(current_user=admin_user, db=db)
-                logger.info("Manufacturing demo records and exceptions initialized.")
+                logger.info("Food manufacturing demo records and exceptions initialized.")
         if admin_user:
             ensure_default_workflows(db, admin_user.organization_id)
             ensure_default_connectors(db, admin_user.organization_id)
@@ -84,7 +88,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="Manufacturing Operations Agent Swarm powered by Google Antigravity SDK",
+    description="Food Manufacturing Operations Agent Swarm powered by Google Antigravity SDK",
     lifespan=lifespan,
 )
 

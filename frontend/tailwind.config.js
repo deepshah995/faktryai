@@ -1,3 +1,5 @@
+const colors = require("tailwindcss/colors");
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ["class"],
@@ -12,12 +14,21 @@ module.exports = {
         mono: ["var(--font-mono)", "JetBrains Mono", "ui-monospace", "monospace"],
       },
       colors: {
-        stonebg: "#F5F5F3",
-        stonesoft: "#F8F8F6",
-        hairline: "#EAEAE8",
-        ink: "#0F0F10",
-        inkmuted: "#666668",
-        inksubtle: "#8C8C8E",
+        // Warm food-industry palette: remap cool defaults so every existing utility class warms up.
+        slate: colors.stone,
+        blue: colors.orange,
+        sky: colors.amber,
+        indigo: { ...colors.orange, 500: "#d9772b", 600: "#c2641c", 700: "#a15016" },
+        emerald: {
+          50: "#f4f8ec", 100: "#e5efd0", 200: "#cbe0a4", 300: "#abcc73", 400: "#8eb64b",
+          500: "#74993a", 600: "#5d7e2d", 700: "#496326", 800: "#3c5023", 900: "#334420", 950: "#1b2a0f",
+        },
+        stonebg: "#FBF6EE",
+        stonesoft: "#FDF9F2",
+        hairline: "#EDE3D3",
+        ink: "#2B1D12",
+        inkmuted: "#6F5E50",
+        inksubtle: "#97877A",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

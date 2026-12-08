@@ -1,7 +1,7 @@
-"""LinePulse Agent: Shop-Floor Work Order & Machine Cell Schedule Coordinator.
+"""LinePulse Agent: Production-Floor Batch Run & Oven/Mixer Line Schedule Coordinator.
 
-Synchronizes ERP production schedules against actual MES / shop-floor machine cell completions,
-catching unlogged cell swaps, tooling changeovers, and schedule drift.
+Synchronizes ERP production schedules against actual MES / production-floor mixer, proofer, and oven line completions,
+catching unlogged line swaps, allergen-aware changeovers, and schedule drift.
 """
 
 import logging
@@ -21,7 +21,7 @@ class LinePulseAgent:
         ticket_record: dict[str, Any],
         exception_data: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Execute LinePulse automated shop-floor schedule & machine cell synchronization."""
+        """Execute LinePulse automated production-floor schedule & oven/mixer line synchronization."""
         sch_ref = dispatch_record.get("external_reference") or "SCH-6602"
         wo_ref = ticket_record.get("external_reference") or "WO-3319"
         account = dispatch_record.get("customer_reference") or ticket_record.get("customer_reference") or "Production Line"
@@ -29,35 +29,35 @@ class LinePulseAgent:
         sch_meta = dispatch_record.get("normalized_data") or {}
         wo_meta = ticket_record.get("normalized_data") or {}
 
-        scheduled_cell = sch_meta.get("machine_cell") or sch_meta.get("truck_id") or "CNC-CELL-01"
-        actual_cell = wo_meta.get("machine_cell") or wo_meta.get("truck_id") or "CNC-CELL-03"
+        scheduled_cell = sch_meta.get("machine_cell") or sch_meta.get("truck_id") or "OVEN-LINE-01"
+        actual_cell = wo_meta.get("machine_cell") or wo_meta.get("truck_id") or "OVEN-LINE-03"
 
         scheduled_date = str(dispatch_record.get("service_date") or "")[:10]
         actual_date = str(ticket_record.get("service_date") or "")[:10]
 
         divergences = []
         if scheduled_cell != actual_cell:
-            divergences.append(f"Machine Cell Swap: Planned {scheduled_cell} vs Executed {actual_cell}")
+            divergences.append(f"Oven / Mixer Line Swap: Planned {scheduled_cell} vs Executed {actual_cell}")
         if scheduled_date and actual_date and scheduled_date != actual_date:
             divergences.append(f"Shift Window Drift: Planned {scheduled_date} vs Completed {actual_date}")
 
         steps = [
             f"1. Loaded ERP production schedule {sch_ref} for {account}.",
-            f"2. Cross-checked shop-floor work order completion log {wo_ref}.",
+            f"2. Cross-checked production-floor batch run completion log {wo_ref}.",
             f"3. Detected routing divergence: {'; '.join(divergences) if divergences else 'Minor schedule variance'}.",
             "4. Verified batch QA sign-off and confirmed on-time customer delivery window.",
-            "5. Staged ERP machine-hour & preventive maintenance log sync (avoiding ~2.5 hrs downtime).",
+            "5. Staged ERP line-hour & allergen changeover sanitation log sync (avoiding ~2.5 hrs downtime).",
         ]
 
-        action_title = f"Sync Production Schedule {sch_ref} with Work Order {wo_ref} ({actual_cell})"
+        action_title = f"Sync Production Schedule {sch_ref} with Production Run {wo_ref} ({actual_cell})"
         explanation = (
             f"ERP scheduled {scheduled_cell} for {account} on {scheduled_date or 'current shift'}. "
-            f"Shop-floor completion log {wo_ref} shows the batch ran on {actual_cell} due to line balancing. "
-            f"LinePulse recommends updating the ERP routing log to {actual_cell} so spindle-hour maintenance "
-            "and OEE reporting stay accurate without delaying customer shipment."
+            f"Production-floor completion log {wo_ref} shows the batch ran on {actual_cell} due to oven/mixer line balancing. "
+            f"LinePulse recommends updating the ERP routing log to {actual_cell} so preventive sanitation, "
+            "allergen changeover records, and line utilization reporting stay accurate without delaying customer shipment."
         )
         root_cause = (
-            f"Shop-floor cell reroute: Planned {scheduled_cell} was substituted with {actual_cell} on work order {wo_ref}."
+            f"Production-floor line reroute: Planned {scheduled_cell} was substituted with {actual_cell} on production run {wo_ref}."
         )
 
         # Avoided bottleneck / downtime savings estimate
@@ -78,12 +78,12 @@ class LinePulseAgent:
                 {
                     "reference": f"Production Schedule #{sch_ref}",
                     "record_type": "dispatch_record",
-                    "details": f"Planned Cell: {scheduled_cell}, Date: {scheduled_date}",
+                    "details": f"Planned Line: {scheduled_cell}, Date: {scheduled_date}",
                 },
                 {
-                    "reference": f"Work Order Log #{wo_ref}",
+                    "reference": f"Production Run Log #{wo_ref}",
                     "record_type": "service_ticket",
-                    "details": f"Actual Cell: {actual_cell}, Date: {actual_date}, Status: {ticket_record.get('status', 'completed')}",
+                    "details": f"Actual Line: {actual_cell}, Date: {actual_date}, Status: {ticket_record.get('status', 'completed')}",
                 },
             ],
             "proposed_resolution": {

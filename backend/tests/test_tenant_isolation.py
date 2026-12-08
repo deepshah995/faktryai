@@ -5,7 +5,7 @@ from backend.app.db.models import OperationalRecord, Organization, User
 
 def test_tenant_data_isolation(client, db_session):
     # Setup Tenant B
-    org_b = Organization(id="tenant-b-org", name="Tenant B Recycling")
+    org_b = Organization(id="tenant-b-org", name="Tenant B Foods")
     db_session.add(org_b)
     user_b = User(
         id="user-b",

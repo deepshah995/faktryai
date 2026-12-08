@@ -1,4 +1,4 @@
-"""Google Antigravity SDK Runtime Engine for the Manufacturing Operations Swarm.
+"""Google Antigravity SDK Runtime Engine for the Food Production Operations Swarm.
 
 Replaces all LangChain / LangGraph / LangSmith orchestration with native google.antigravity
 Agent, LocalAgentConfig, SubagentConfig, BudgetConfig, declarative safety policies,
@@ -267,7 +267,7 @@ async def _investigate_async(
     subagents = [
         types.SubagentConfig(
             name="bom_guard",
-            description="Audits raw material weights, receiving slips, and BOM variances.",
+            description="Audits raw material weights, receiving slips, and recipe variances.",
             system_instructions="Verify material quantities and receiving dock weights strictly from input data.",
             capabilities=types.SubagentCapabilities(
                 agent_behavior=types.AgentBehavior.MINIMAL,
@@ -276,7 +276,7 @@ async def _investigate_async(
         ),
         types.SubagentConfig(
             name="cost_sentry",
-            description="Audits 3-way PO, work order, and invoice pricing variances.",
+            description="Audits 3-way PO, production run, and invoice pricing variances.",
             system_instructions="Verify unit rates, duplicate invoices, and unbilled batches strictly from input data.",
             capabilities=types.SubagentCapabilities(
                 agent_behavior=types.AgentBehavior.MINIMAL,
@@ -285,8 +285,8 @@ async def _investigate_async(
         ),
         types.SubagentConfig(
             name="line_pulse",
-            description="Audits shop-floor machine cell swaps and production schedule drift.",
-            system_instructions="Verify machine cell IDs and production schedule shifts strictly from input data.",
+            description="Audits production-floor oven/mixer line swaps, allergen changeovers, and production schedule drift.",
+            system_instructions="Verify line/oven IDs and production schedule shifts strictly from input data.",
             capabilities=types.SubagentCapabilities(
                 agent_behavior=types.AgentBehavior.MINIMAL,
                 disabled_tools=_DISABLED_BUILTIN_TOOLS,
@@ -320,7 +320,7 @@ async def _investigate_async(
         )
         async with Agent(config) as ag:
             prompt = (
-                "Analyze this manufacturing operational discrepancy using the verified evidence and math below. "
+                "Analyze this food production operational discrepancy using the verified evidence and math below. "
                 "Cite exact reference numbers.\n\n"
                 f"{json.dumps(prompt_context, indent=2, default=str)}"
             )
@@ -336,7 +336,7 @@ async def _investigate_async(
 
 
 class AntigravityInvestigationAnalyzer:
-    """Investigates manufacturing exceptions via Google Antigravity SDK with deterministic fallback."""
+    """Investigates food production exceptions via Google Antigravity SDK with deterministic fallback."""
 
     @classmethod
     def analyze(
@@ -382,12 +382,12 @@ class AntigravityInvestigationAnalyzer:
         account = (
             (invoices[0].get("customer_reference") if invoices else None)
             or (tickets[0].get("customer_reference") if tickets else None)
-            or "Manufacturing Account"
+            or "Food Production Account"
         )
 
         if exc_type == "rate_mismatch":
             inv_ref = invoices[0].get("external_reference") if invoices else "Invoice"
-            tkt_ref = tickets[0].get("external_reference") if tickets else "PO / Work Order"
+            tkt_ref = tickets[0].get("external_reference") if tickets else "PO / Production Run"
             inv_amt = float(math_variance.get("billed_amount") or 0.0)
             exp_amt = float(math_variance.get("expected_amount") or 0.0)
 
@@ -415,7 +415,7 @@ class AntigravityInvestigationAnalyzer:
             confidence = 0.96
 
         elif exc_type == "quantity_mismatch":
-            tkt_ref = tickets[0].get("external_reference") if tickets else "Work Order"
+            tkt_ref = tickets[0].get("external_reference") if tickets else "Production Run"
             ld_ref = loads[0].get("external_reference") if loads else "Receiving Slip"
             unit = (tickets[0].get("unit") if tickets else None) or (loads[0].get("unit") if loads else None) or "units"
             billed_q = float(math_variance.get("billed_quantity") or 0.0)
@@ -426,8 +426,8 @@ class AntigravityInvestigationAnalyzer:
             action_type = "credit_memo" if qty_diff > 0 else "rebill_invoice"
             rec_action = f"Adjust Material Quantity to Certified Receiving Slip {ld_ref} (${abs(fin_impact):,.2f})"
             analysis = (
-                f"Root Cause: Receiving dock / BOM quantity variance. {tkt_ref} logged {billed_q:,.2f} {unit}, "
-                f"whereas certified receiving receipt {ld_ref} verified {actual_q:,.2f} {unit} "
+                f"Root Cause: Receiving dock / recipe quantity variance. {tkt_ref} logged {billed_q:,.2f} {unit}, "
+                f"whereas certified receiving slip {ld_ref} verified {actual_q:,.2f} {unit} "
                 f"(diff: {qty_diff:+,.2f} {unit})."
             )
             explanation = (
@@ -437,12 +437,12 @@ class AntigravityInvestigationAnalyzer:
             confidence = 0.95
 
         elif exc_type == "unbilled_job":
-            tkt_ref = tickets[0].get("external_reference") if tickets else "Work Order"
+            tkt_ref = tickets[0].get("external_reference") if tickets else "Production Run"
             tkt_amt = float((tickets[0].get("amount") if tickets else None) or exception_data.get("discrepancy_amount") or 0.0)
             action_type = "rebill_invoice"
-            rec_action = f"Invoice Completed Production Work Order {tkt_ref} (+${tkt_amt:,.2f})"
+            rec_action = f"Invoice Completed Production Run {tkt_ref} (+${tkt_amt:,.2f})"
             analysis = (
-                f"Root Cause: Unbilled finished goods batch. Work order {tkt_ref} for {account} is marked "
+                f"Root Cause: Unbilled finished goods batch. Production run {tkt_ref} for {account} is marked "
                 f"completed and shipped, but was omitted from the invoicing cycle."
             )
             explanation = (
@@ -467,13 +467,13 @@ class AntigravityInvestigationAnalyzer:
 
         else:
             action_type = "dispatch_adjustment"
-            rec_action = "Sync ERP Production Schedule with Shop-Floor Execution Log"
+            rec_action = "Sync ERP Production Schedule with Floor Execution Log"
             analysis = (
-                "Root Cause: Shop-floor machine cell reassignment or shift drift between ERP production "
-                "schedule and completed work order log."
+                "Root Cause: Production-floor oven/mixer line reassignment or allergen changeover drift between ERP "
+                "production schedule and completed production run log."
             )
             explanation = (
-                "Align ERP routing with actual machine cell log so OEE and preventive maintenance hours stay accurate."
+                "Align ERP routing with actual line execution log so sanitation schedules and line utilization stay accurate."
             )
             confidence = 0.92
 
@@ -959,7 +959,7 @@ def execute_swarm_workflow_dag(
                     if (defn and e.get("exception_type") in defn.exception_types_handled)
                 ]
                 if not matching_excs and agent_id == "quality_shield" and merged_items:
-                    # QualityShield can review discrepancies handed off from BOMGuard / CostSentry!
+                    # SafeBatch can review discrepancies handed off from RecipeGuard / CostSentry!
                     matching_excs = merged_exceptions[:2]
 
                 if matching_excs:
@@ -1199,7 +1199,7 @@ def execute_swarm_workflow_dag(
                     models=_build_model_targets(api_key, ThinkingLevel.MINIMAL),
                     api_key=api_key,
                     system_instructions=(
-                        "You are the Manufacturing Swarm Coordinator. Summarize the executed pipeline findings in "
+                        "You are the Food Production Swarm Coordinator. Summarize the executed pipeline findings in "
                         "2 crisp sentences highlighting verified dollar savings and hours saved. Never invent numbers."
                     ),
                     subagents=subagent_configs,
@@ -1267,9 +1267,9 @@ def _build_connector_artifact(
 
     bullet_list = "\n".join(f"- {n}" for n in findings_notes) or "- All plant records reconciled cleanly."
     return (
-        f"# Manufacturing Swarm Report: {workflow_name}\n\n"
+        f"# Food Production Swarm Report: {workflow_name}\n\n"
         f"**Estimated Cost Savings:** ${total_cost_savings:,.2f}\n"
         f"**Estimated Time Saved:** {total_time_saved_mins:.0f} minutes ({total_time_saved_mins / 60.0:.1f} hrs)\n\n"
         f"## Verified Agent Findings\n{bullet_list}\n\n"
-        f"*Generated by Google Antigravity Manufacturing Swarm — Pending Manager Sign-Off where threshold applies.*"
+        f"*Generated by Google Antigravity Food Production Swarm — Pending Manager Sign-Off where threshold applies.*"
     )

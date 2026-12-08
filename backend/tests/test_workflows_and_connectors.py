@@ -7,7 +7,7 @@ def _register_second_org_headers(client):
     reg = client.post(
         "/api/auth/register",
         json={
-            "email": "plant2@otherfoundry.com",
+            "email": "plant2@otherbakery.com",
             "password": "StrongPassword123!",
             "display_name": "Plant Two Manager",
         },
@@ -16,7 +16,7 @@ def _register_second_org_headers(client):
     login = client.post(
         "/api/auth/login",
         json={
-            "email": "plant2@otherfoundry.com",
+            "email": "plant2@otherbakery.com",
             "password": "StrongPassword123!",
         },
     )
@@ -33,8 +33,8 @@ def test_workflow_templates_crud_and_antigravity_dag_run(client, auth_headers):
 
     # Create a custom drag-and-drop workflow
     payload = {
-        "name": "Custom CNC Sheet Audit Flow",
-        "description": "Reads receiving CSV from Google Sheets and runs BOMGuard + QualityShield.",
+        "name": "Custom Bakery Line Sheet Audit Flow",
+        "description": "Reads receiving CSV from Google Sheets and runs RecipeGuard + SafeBatch.",
         "category": "cost_savings",
         "estimated_cost_savings_usd": 1950.0,
         "estimated_hours_saved_monthly": 24.0,
@@ -53,7 +53,7 @@ def test_workflow_templates_crud_and_antigravity_dag_run(client, auth_headers):
                 "kind": "agent",
                 "ref_id": "bom_guard",
                 "agent_id": "bom_guard",
-                "label": "BOMGuard",
+                "label": "RecipeGuard",
                 "x": 320,
                 "y": 120,
                 "config": {},
@@ -63,7 +63,7 @@ def test_workflow_templates_crud_and_antigravity_dag_run(client, auth_headers):
                 "kind": "agent",
                 "ref_id": "quality_shield",
                 "agent_id": "quality_shield",
-                "label": "QualityShield",
+                "label": "SafeBatch",
                 "x": 580,
                 "y": 120,
                 "config": {},
@@ -87,7 +87,7 @@ def test_workflow_templates_crud_and_antigravity_dag_run(client, auth_headers):
     create_res = client.post("/api/workflows", json=payload, headers=auth_headers)
     assert create_res.status_code == 201, create_res.text
     wf = create_res.json()
-    assert wf["name"] == "Custom CNC Sheet Audit Flow"
+    assert wf["name"] == "Custom Bakery Line Sheet Audit Flow"
     assert len(wf["nodes"]) == 4
 
     # Invalid edge target must fail validation
@@ -98,11 +98,11 @@ def test_workflow_templates_crud_and_antigravity_dag_run(client, auth_headers):
     # Update workflow node coordinates
     upd_res = client.put(
         f"/api/workflows/{wf['id']}",
-        json={"name": "Custom CNC Sheet Audit Flow v2"},
+        json={"name": "Custom Bakery Line Sheet Audit Flow v2"},
         headers=auth_headers,
     )
     assert upd_res.status_code == 200
-    assert upd_res.json()["name"] == "Custom CNC Sheet Audit Flow v2"
+    assert upd_res.json()["name"] == "Custom Bakery Line Sheet Audit Flow v2"
 
     # Run via Antigravity SDK DAG runner
     run_res = client.post(
@@ -142,9 +142,9 @@ def test_workflow_inline_csv_data_flow_conditional_edges_and_connector_persisten
 
     sample_csv = (
         "record_type,external_reference,supplier_name,service_date,quantity,unit,rate,amount\n"
-        "service_ticket,PO-9014,Precision Alloys LLC,2026-11-24,500,lbs,14.50,7250.00\n"
-        "load_record,RCV-4410,Precision Alloys LLC,2026-11-25,440,lbs,14.50,6380.00\n"
-        "invoice,INV-88321,Precision Alloys LLC,2026-11-26,500,lbs,17.20,8600.00"
+        "service_ticket,PO-9014,Prairie Gold Flour Mills,2026-11-24,500,lbs,14.50,7250.00\n"
+        "load_record,RCV-4410,Prairie Gold Flour Mills,2026-11-25,440,lbs,14.50,6380.00\n"
+        "invoice,INV-88321,Prairie Gold Flour Mills,2026-11-26,500,lbs,17.20,8600.00"
     )
 
     flow_payload = {
@@ -259,8 +259,8 @@ def test_workflow_inline_csv_data_flow_conditional_edges_and_connector_persisten
     # Verify small variance (< $500) skips if_variance_gt_500 gate cleanly
     small_csv = (
         "record_type,external_reference,supplier_name,service_date,quantity,unit,rate,amount\n"
-        "service_ticket,PO-10,Small Coil Co,2026-11-24,10,tons,100.0,1000.0\n"
-        "invoice,INV-10,Small Coil Co,2026-11-26,10,tons,120.0,1200.0"
+        "service_ticket,PO-10,Maple Ridge Dairy,2026-11-24,10,tons,100.0,1000.0\n"
+        "invoice,INV-10,Maple Ridge Dairy,2026-11-26,10,tons,120.0,1200.0"
     )
     small_payload = dict(flow_payload)
     small_payload["name"] = "Low Variance Gate Skip Check"
@@ -318,7 +318,7 @@ def test_connectors_google_sheets_docs_ssrf_and_tenant_isolation(client, auth_he
         "/api/connectors",
         json={
             "connector_type": "google_sheets",
-            "name": "CNC Receiving Log Sheet",
+            "name": "Bakery Receiving Log Sheet",
             "sync_direction": "bidirectional",
             "external_url": "https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=0",
             "credential_token": "ya29.super-secret-token-9876",
@@ -338,7 +338,7 @@ def test_connectors_google_sheets_docs_ssrf_and_tenant_isolation(client, auth_he
     # Import CSV rows through Google Sheets connector
     csv_payload = (
         "ticket_number,customer_name,service_date,quantity,unit,rate,amount,notes\n"
-        "PO-9901,Precision Alloy Works,2026-11-18,12.0,tons,150.0,1800.0,304L Plate Batch\n"
+        "PO-9901,Golden Yolk Eggs,2026-11-18,12.0,tons,150.0,1800.0,Pasteurized Egg Yolk Tote\n"
     )
     imp_res = client.post(
         f"/api/connectors/{sheet['id']}/sync",

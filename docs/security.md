@@ -2,9 +2,9 @@
 
 ## 1. Multi-Tenant Data Isolation
 
-- **Mandatory Tenant Scoping**: Every database entity (`operational_records`, `exceptions`, `investigations`, `evidence_items`, `approvals`, `audit_events`, `source_documents`) contains a non-nullable foreign key to `organizations.id`.
-- **Query-Level Enforcement**: Every database query, repository lookup, and agent tool explicitly filters by `organization_id`. Cross-tenant record references are rejected with HTTP 404.
-- **Automated Verification**: The test suite includes [`test_tenant_isolation.py`](file:///Users/deepshah/Desktop/Projects/Operations%20Agent/backend/tests/test_tenant_isolation.py) confirming that authenticated sessions cannot inspect or alter records belonging to other tenants.
+- **Mandatory Tenant Scoping**: Every database entity (`operational_records`, `exceptions`, `investigations`, `evidence_items`, `approvals`, `audit_events`, `source_documents`, `app_connectors`, `swarm_workflows`, `swarm_runs`) contains a non-nullable foreign key to `organizations.id`.
+- **Query-Level Enforcement**: Every database query, repository lookup, and `OperationsDataTools` agent tool explicitly filters by `organization_id` bound server-side. Cross-tenant record references are rejected with HTTP 404.
+- **Automated Verification**: The test suite includes [`test_tenant_isolation.py`](../backend/tests/test_tenant_isolation.py) and [`test_workflows_and_connectors.py`](../backend/tests/test_workflows_and_connectors.py) confirming that authenticated sessions cannot inspect or alter records, connectors, or workflows belonging to other tenants.
 
 ---
 
@@ -14,8 +14,8 @@
 - **JWT Session Tokens**: Signed with `HS256`, explicitly rejecting `none` algorithm. Validated with explicit expiration (`exp`) and tenant identity (`org_id`).
 - **Role-Based Access Control**:
   - `admin`: Tenant configuration, user management, tolerance settings.
-  - `operations_manager`: Exception triage, running investigations, approving financial resolutions.
-  - `reviewer`: Reviewing exception evidence, leaving comments.
+  - `operations_manager`: Exception triage, running swarm workflows, approving financial adjustments and supplier NCRs.
+  - `reviewer`: Reviewing exception evidence, SFCR/HACCP packets, and leaving audit comments.
 
 ---
 
@@ -30,15 +30,24 @@
 
 ---
 
-## 4. Grounding & Zero-Hallucination Guarantees
+## 4. App Connector SSRF & Credential Protection
 
-- **No Autonomous Action**: The LangGraph agent cannot issue refunds, generate credits, or alter dispatch schedules autonomously in the MVP. It acts as an intelligence assistant staging proposed actions for human review.
-- **Strict Evidence Requirement**: Every evidence item linked to an investigation must resolve to an actual `operational_records` or `source_documents` row.
-- **Deterministic Math**: Financial variance and percentage discrepancies are calculated in Python, not estimated by LLM token generation.
+- **Strict URL Allowlisting**: Google Sheets and Google Docs connectors accept only `https://docs.google.com/spreadsheets/d/...` and `https://docs.google.com/document/d/...` URLs.
+- **Webhook Egress Filtering**: Slack and webhook endpoints require `https://` and block `localhost`, `127.0.0.1`, `::1`, `metadata.google.internal`, private, loopback, link-local, reserved, and multicast IP ranges.
+- **Masked Secrets**: Connector credential tokens are never logged or returned raw (`secret_preview` masks values to `••••XXXX`).
 
 ---
 
-## 5. HTTP Security Headers
+## 5. Grounding, SFCR/HACCP Audit Trail & Fail-Closed Policies
+
+- **Fail-Closed Google Antigravity Policies**: SDK agents execute with `policy.deny_all()` plus an explicit tool allowlist (`policy.allow(...)`) and disabled filesystem/shell builtins.
+- **No Autonomous Financial/Schedule Writes**: Swarm agents cannot post ERP payments, transmit vendor credit memos/NCRs, or alter production line schedules autonomously. Adjustments (`>=$500` or flagged disputes) stage in `awaiting_approval` for human manager sign-off.
+- **Strict Evidence Requirement & CFIA SFCR / HACCP Traceability**: Every evidence item linked to an investigation resolves to an actual `operational_records` or `source_documents` row, backed by immutable `audit_events` linking POs, receiving slips, lot records, and invoices.
+- **Deterministic Math**: Financial variance, recipe yield deltas, and percentage discrepancies are calculated in deterministic Python, never estimated by LLM token generation.
+
+---
+
+## 6. HTTP Security Headers
 
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: SAMEORIGIN`

@@ -21,8 +21,8 @@ import {
 } from "lucide-react";
 
 const SAMPLE_SHEET_PASTE = `ticket_number,customer_name,service_date,quantity,unit,rate,amount,notes
-PO-8101,Titanium Steel Supply,2026-11-18,10.0,tons,120.00,1200.00,Cold Rolled Coil Batch
-PO-8102,Precision Alloy Foundry,2026-11-19,5.5,tons,140.00,770.00,6061 Aluminum Extrusion`;
+PO-8101,Prairie Gold Flour Mills,2026-11-18,2000,lbs,0.45,900.00,High-Gluten Bread Flour Lot
+PO-8102,Maple Ridge Dairy,2026-11-19,550,lbs,3.20,1760.00,Unsalted Cultured Butter Blocks`;
 
 function isSafeHttpsUrl(url?: string | null): url is string {
   if (!url) return false;
@@ -61,7 +61,7 @@ function getConnectorMeta(type: string) {
       };
     default:
       return {
-        label: "Manufacturing ERP",
+        label: "Food Manufacturing ERP",
         icon: Database,
         badge: "bg-slate-100 text-slate-700 border-slate-200",
         iconBg: "bg-slate-800 text-white",
@@ -139,7 +139,7 @@ export function ConnectorsView() {
       const created = await api.createConnector({
         connector_type: newType,
         name: newName.trim(),
-        description: `Connected ${getConnectorMeta(newType).label} integration for manufacturing swarm workflows.`,
+        description: `Connected ${getConnectorMeta(newType).label} integration for food manufacturing swarm workflows.`,
         sync_direction: newDirection,
         external_url: newUrl.trim() || undefined,
         credential_token: newToken.trim() || undefined,
@@ -247,8 +247,8 @@ export function ConnectorsView() {
           </span>
           <h2 className="font-display text-lg font-bold text-slate-950">App Connectors Hub</h2>
           <p className="text-sm text-slate-600 mt-0.5">
-            Connect Google Sheets, Google Docs, your Manufacturing ERP, and Slack so your Faktry AI
-            Swarm reads live floor data and publishes reports automatically.
+            Connect Google Sheets, Google Docs, your Food Manufacturing ERP, and Slack so your Faktry AI
+            Swarm reads live plant floor data and publishes reports automatically.
           </p>
         </div>
 
@@ -312,8 +312,8 @@ export function ConnectorsView() {
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
               >
                 <option value="google_sheets">Google Sheets (Spreadsheets)</option>
-                <option value="google_docs">Google Docs (Briefs &amp; NCRs)</option>
-                <option value="erp_database">Manufacturing ERP / SQL</option>
+                <option value="google_docs">Google Docs (Briefs &amp; Non-Conformances)</option>
+                <option value="erp_database">Food Manufacturing ERP / SQL</option>
                 <option value="slack_webhook">Slack Channel Webhook</option>
                 <option value="email_digest">Email Ops Digest</option>
               </select>
@@ -598,10 +598,10 @@ export function ConnectorsView() {
                         onChange={(e) => setRecordType(e.target.value as any)}
                         className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white font-medium"
                       >
-                        <option value="service_ticket">Material Work Orders &amp; POs</option>
+                        <option value="service_ticket">Ingredient &amp; Production Run POs</option>
                         <option value="load_record">Receiving Dock Scale Slips</option>
                         <option value="invoice">Supplier &amp; Customer Invoices</option>
-                        <option value="dispatch_record">Production Cell Schedules</option>
+                        <option value="dispatch_record">Production Line Schedules</option>
                       </select>
                     </div>
 
@@ -609,7 +609,7 @@ export function ConnectorsView() {
                       rows={4}
                       value={csvOverride}
                       onChange={(e) => setCsvOverride(e.target.value)}
-                      placeholder="Optional: Paste CSV rows copied directly from Google Sheets (or leave empty to sync from Sheet URL / Manufacturing Sample)..."
+                      placeholder="Optional: Paste CSV rows copied directly from Google Sheets (or leave empty to sync from Sheet URL / Food Plant Sample)..."
                       className="w-full p-2.5 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500"
                     />
 
@@ -619,7 +619,7 @@ export function ConnectorsView() {
                         onClick={() => setCsvOverride(SAMPLE_SHEET_PASTE)}
                         className="text-xs font-medium text-emerald-700 hover:underline"
                       >
-                        Insert Sample Manufacturing Sheet Rows
+                        Insert Sample Food Plant Sheet Rows
                       </button>
                       <button
                         type="button"
@@ -674,7 +674,7 @@ export function ConnectorsView() {
                 <div className="space-y-4">
                   <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/40 space-y-3">
                     <h4 className="text-xs font-bold text-slate-900">
-                      Publish Executive Cost Savings &amp; Supplier NCR Brief to Google Docs
+                      Publish Executive Cost Savings &amp; Supplier Non-Conformance (NCR) Brief to Google Docs
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       <input
@@ -747,7 +747,7 @@ export function ConnectorsView() {
                       Test &amp; Sync Integration
                     </h4>
                     <p className="text-xs text-slate-600">
-                      Verify live connectivity and synchronize manufacturing operational records
+                      Verify live connectivity and synchronize food plant operational records
                       or outbound exception alerts.
                     </p>
                     <button

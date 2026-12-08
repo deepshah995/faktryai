@@ -1,6 +1,6 @@
-"""QualityShield Agent: QC Inspection, Scrap & Supplier Chargeback Arbitrator.
+"""SafeBatch Agent: QC Inspection, Yield Loss & Supplier Chargeback Arbitrator.
 
-Compiles receiving slips, work orders, and inspection certificates to evaluate quality claims
+Compiles receiving slips, production runs, and inspection certificates to evaluate quality claims
 and draft evidence-backed Supplier Non-Conformance Reports (NCR) or customer QA responses.
 """
 
@@ -11,8 +11,8 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 
-class QualityShieldAgent:
-    name = "QualityShield"
+class SafeBatchAgent:
+    name = "SafeBatch"
     code_name = "QS-04"
 
     @classmethod
@@ -24,7 +24,7 @@ class QualityShieldAgent:
         disputed_amount: float,
         related_records: list[dict[str, Any]],
     ) -> dict[str, Any]:
-        """Arbitrate supplier NCR or customer RMA dispute and draft evidence-backed resolution letter."""
+        """Arbitrate supplier NCR or customer QA claim and draft evidence-backed resolution letter."""
         tickets = [r for r in related_records if r.get("record_type") == "service_ticket"]
         scale_slips = [r for r in related_records if r.get("record_type") == "load_record"]
 
@@ -54,11 +54,11 @@ class QualityShieldAgent:
             resolution_letter = (
                 f"Dear {customer_name} Quality & Accounts Team,\n\n"
                 f"Following our automated quality and receiving audit for Invoice / Lot #{disputed_invoice_ref}:\n\n"
-                f"Work Order #{tkt_ref} originally logged {tkt_qty:.2f} {unit}, whereas certified receiving scale "
-                f"receipt #{scale_ref} recorded {scale_qty:.2f} {unit}.\n\n"
+                f"Production Run #{tkt_ref} originally logged {tkt_qty:.2f} {unit}, whereas certified receiving "
+                f"slip #{scale_ref} recorded {scale_qty:.2f} {unit}.\n\n"
                 f"We have staged a Credit / NCR Adjustment of ${calculated_credit:,.2f} with full inspection proof "
                 f"attached for immediate sign-off.\n\n"
-                f"Sincerely,\nQuality & Operations Assurance\nApex Precision Manufacturing"
+                f"Sincerely,\nQuality & Operations Assurance\nHarvest Hearth Foods"
             )
         else:
             is_valid = False
@@ -73,9 +73,9 @@ class QualityShieldAgent:
             resolution_letter = (
                 f"Dear {customer_name} Quality & Accounts Team,\n\n"
                 f"Thank you for your inquiry regarding #{disputed_invoice_ref}.\n\n"
-                f"Our audit confirms Work Order #{tkt_ref} and Certified Inspection Receipt #{scale_ref} verify full "
+                f"Our audit confirms Production Run #{tkt_ref} and Certified Receiving & QC Slip #{scale_ref} verify full "
                 f"delivery and specification conformance for {scale_qty:.2f} {unit}. Supporting logs are attached.\n\n"
-                f"Sincerely,\nQuality & Operations Assurance\nApex Precision Manufacturing"
+                f"Sincerely,\nQuality & Operations Assurance\nHarvest Hearth Foods"
             )
 
         return {
@@ -93,7 +93,7 @@ class QualityShieldAgent:
             "dispute_rationale": rationale,
             "verified_evidence_packet": [
                 {
-                    "title": f"Work Order / QC Log #{tkt_ref}",
+                    "title": f"Production Run / QC Log #{tkt_ref}",
                     "record_type": "service_ticket",
                     "details": f"Logged {tkt_qty:.2f} {unit} @ ${rate:.2f}/{unit}",
                 },

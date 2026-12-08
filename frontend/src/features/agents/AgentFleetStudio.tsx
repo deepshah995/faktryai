@@ -179,7 +179,7 @@ export function AgentFleetStudio({
   if (!selectedAgent) {
     return (
       <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-400">
-        Loading Manufacturing Agent Swarm...
+        Loading Food Manufacturing Agent Swarm...
       </div>
     );
   }
@@ -203,7 +203,7 @@ export function AgentFleetStudio({
           </span>
           <span className="hidden sm:inline text-slate-300">|</span>
           <span className="hidden sm:inline text-slate-500">
-            5 Friendly Floor Bots · Read-Only Tenant Guardrails Active
+            5 Friendly Bakery &amp; Plant Bots · Read-Only Tenant Guardrails Active
           </span>
         </div>
 

@@ -263,7 +263,7 @@ class OperationsDataTools:
         date_to: str | None = None,
         limit: int | None = DEFAULT_ROWS,
     ) -> dict[str, Any]:
-        """Find operational records (invoices, tickets, dispatch, loads, accounts)."""
+        """Find operational records (invoices, POs/batch slips, schedules, receiving slips, accounts)."""
         stmt = select(OperationalRecord).where(OperationalRecord.organization_id == self.org_id)
         if record_type:
             stmt = stmt.where(OperationalRecord.record_type == record_type.lower())
@@ -419,7 +419,7 @@ class OperationsDataTools:
         }
 
     def get_savings_and_roi_summary(self) -> dict[str, Any]:
-        """Get manufacturing cost-savings and time-savings metrics across resolved and open discrepancies."""
+        """Get food production cost-savings and time-savings metrics across resolved and open discrepancies."""
         summary = self.get_operations_summary()
         total_cases = int(summary["total_exceptions"])
         resolved_cases = int(summary["exceptions_by_status"].get("resolved", 0))
@@ -478,7 +478,7 @@ class OperationsDataTools:
             return self.search_exceptions(status, exception_type, severity, min_amount, text, sort_by, limit)
 
         def get_exception_details(exception_id: str) -> dict:
-            """Get full details for one exception by id, including related manufacturing records and latest investigation."""
+            """Get full details for one exception by id, including related plant records and latest investigation."""
             return self.get_exception_details(exception_id)
 
         def search_records(
@@ -490,7 +490,7 @@ class OperationsDataTools:
             date_to: str | None = None,
             limit: int = DEFAULT_ROWS,
         ) -> dict:
-            """Search manufacturing records (POs, receiving slips, work orders, invoices, accounts).
+            """Search food production records (POs, receiving slips, production runs, invoices, accounts).
             record_type: invoice | service_ticket | dispatch_record | load_record | customer_account.
             customer: partial customer/supplier name. reference: partial PO/WO/invoice reference.
             status: completed | pending | billed | cancelled. date_from/date_to: ISO dates (YYYY-MM-DD). limit: max 25."""
@@ -505,7 +505,7 @@ class OperationsDataTools:
             return self.list_pending_approvals(limit)
 
         def search_documents(text: str | None = None, limit: int = DEFAULT_ROWS) -> dict:
-            """Search uploaded source documents (PDFs, CSVs, receiving manifests) by filename or extracted text."""
+            """Search uploaded source documents (PDFs, CSVs, receiving slips, lot COAs) by filename or extracted text."""
             return self.search_documents(text, limit)
 
         def recent_activity(limit: int = DEFAULT_ROWS) -> dict:
